@@ -1,0 +1,24 @@
+{
+  "name": "Poker 5D - Texas Hold'em Arena Online",
+  "short_name": "Poker 5D",
+  "description": "Game Kartu Poker Texas Hold'em 5D Multiplayer Online 2-4 Pemain",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#091510",
+  "theme_color": "#091510",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
