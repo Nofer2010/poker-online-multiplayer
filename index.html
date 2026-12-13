@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Poker 5D - Texas Hold'em Arena Online</title>
+  <title>Poker Banting 5D - Big Two Arena Online</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#091510" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -13,7 +13,8 @@
       --bg-dark: #091510;
       --table-green: #14532d;
       --table-border: #451a03;
-      --card-ivory: #ffffff;
+      --card-ivory: #fefce8;
+      --card-side: #cbd5e1;
       --pip-black: #0f172a;
       --pip-red: #dc2626;
       --gold: #f59e0b;
@@ -37,6 +38,7 @@
       flex-direction: column;
     }
 
+    /* Efek getar layar (5D Impact) */
     .shake {
       animation: screenShake 0.25s cubic-bezier(.36,.07,.19,.97) both;
     }
@@ -49,7 +51,7 @@
     }
 
     /* =========================================================
-       BERANDA UTAMA & LOGIN GOOGLE
+       BERANDA UTAMA & LAYAR LOGIN GOOGLE
        ========================================================= */
     .home-screen {
       position: fixed;
@@ -72,7 +74,7 @@
     }
 
     .home-card {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 24px;
       padding: 28px 22px;
@@ -174,8 +176,72 @@
     }
 
     /* =========================================================
-       HUD & HEADER
+       ANIMASI PEMBAGIAN KARTU (DEAL OVERLAY)
        ========================================================= */
+    .deal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 35;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: all;
+    }
+
+    .deal-overlay.show {
+      display: flex;
+    }
+
+    .deal-center-deck {
+      position: relative;
+      width: 46px;
+      height: 86px;
+    }
+
+    .deal-card-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      border: 2px solid #fef3c7;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .deal-fly {
+      animation: flyDealCard 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes flyDealCard {
+      0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0.65) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .deal-label {
+      position: absolute;
+      bottom: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fde047;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Header & HUD */
     .hud {
       display: flex;
       justify-content: space-between;
@@ -243,96 +309,56 @@
       border: none;
     }
 
-    button.danger {
-      background: linear-gradient(180deg, #ef4444, #b91c1c);
-      color: #fff;
-      border: none;
-    }
-
-    /* =========================================================
-       BAR LAWAN (MAKSIMAL 3 LAWAN = 4 PEMAIN TOTAL)
-       ========================================================= */
+    /* Info Pemain & Bot */
     .opponents-bar {
       display: flex;
       justify-content: space-around;
       padding: 8px 6px;
       background: rgba(0, 0, 0, 0.4);
       z-index: 15;
-      gap: 6px;
+      gap: 4px;
     }
 
     .player-badge {
-      background: rgba(30, 41, 59, 0.88);
-      padding: 6px 8px;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 5px 8px;
       border-radius: 12px;
       border: 2px solid transparent;
       text-align: center;
       font-size: 11px;
       flex: 1;
-      max-width: 124px;
+      max-width: 118px;
       transition: all 0.25s;
       overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      position: relative;
     }
 
     .player-badge.active {
       border-color: var(--gold);
       box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
       transform: translateY(-2px);
-      background: rgba(51, 65, 85, 0.96);
+      background: rgba(51, 65, 85, 0.95);
     }
 
-    .player-badge.folded {
-      opacity: 0.48;
+    .player-badge.passed {
       border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.65);
     }
 
-    .opp-name {
+    .player-badge span {
+      display: block;
       font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .opp-chips {
-      color: #facc15;
-      font-weight: 700;
-      font-size: 10px;
+      color: #38bdf8;
       margin-top: 2px;
     }
 
-    .opp-mini-cards {
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-      margin-top: 4px;
+    .player-badge.passed span {
+      color: #fca5a5;
     }
 
-    .mini-card {
-      width: 22px;
-      height: 30px;
-      border-radius: 4px;
-      background: linear-gradient(135deg, #b91c1c, #7f1d1d);
-      border: 1.5px solid #fecaca;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    .mini-card.revealed {
-      background: #ffffff;
-      border-color: #cbd5e1;
-      color: #0f172a;
-    }
-
-    .mini-card.revealed.red {
-      color: #dc2626;
-    }
-
-    /* =========================================================
-       MEJA POKER 5D
-       ========================================================= */
+    /* Meja 3D / 5D Arena */
     .arena-wrapper {
       flex: 1;
       perspective: 950px;
@@ -348,117 +374,137 @@
       height: 90%;
       background: radial-gradient(circle at center, #166534 0%, #052e16 100%);
       border: 8px solid var(--table-border);
-      border-radius: 36px;
-      transform: rotateX(12deg);
+      border-radius: 26px;
+      transform: rotateX(14deg);
       transform-style: preserve-3d;
       box-shadow:
         0 25px 50px rgba(0, 0, 0, 0.85),
-        inset 0 0 45px rgba(0, 0, 0, 0.65);
+        inset 0 0 40px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 12px;
+      overflow: hidden;
     }
 
     .status-banner {
       position: absolute;
-      top: 12px;
-      background: rgba(0, 0, 0, 0.78);
+      top: 10px;
+      background: rgba(0, 0, 0, 0.76);
       padding: 5px 14px;
       border-radius: 20px;
       font-size: 12px;
       color: #fde047;
       border: 1px solid rgba(250, 204, 21, 0.35);
+      pointer-events: none;
+      z-index: 5;
       text-align: center;
       max-width: 92%;
+      transition: all 0.2s;
+    }
+
+    .status-banner.pass-alert {
+      background: rgba(153, 27, 27, 0.9);
+      color: #fecaca;
+      border-color: #f87171;
+    }
+
+    .ends-info {
+      position: absolute;
+      bottom: 10px;
+      display: flex;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      color: #cbd5e1;
+      pointer-events: none;
       z-index: 5;
     }
 
-    .pot-display {
-      background: rgba(0, 0, 0, 0.65);
-      border: 1.5px solid rgba(245, 158, 11, 0.5);
-      padding: 5px 16px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #facc15;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-    }
-
-    .stage-pill {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: #86efac;
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-
-    /* 5 Kartu Meja (Community Cards) */
-    .community-cards {
+    /* Area Tumpukan Kartu Banting di Meja */
+    .board-track {
       display: flex;
-      gap: 6px;
-      justify-content: center;
+      flex-wrap: wrap;
       align-items: center;
-      min-height: 78px;
+      justify-content: center;
+      align-content: center;
+      gap: 6px;
+      padding: 44px 14px 38px;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease;
     }
 
     /* Desain Kartu Remi 5D */
-    .poker-card {
-      width: 50px;
+    .playing-card {
+      width: 48px;
       height: 74px;
-      background: linear-gradient(145deg, #ffffff, #f8fafc);
-      border-radius: 8px;
-      box-shadow:
-        0 4px 0 #cbd5e1,
-        0 8px 14px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(145deg, #ffffff, var(--card-ivory));
+      border-radius: 7px;
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 5px 6px;
+      padding: 4px 5px;
       color: var(--pip-black);
       font-weight: 900;
-      position: relative;
-      animation: dealPop 0.28s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+      box-shadow:
+        0 4px 0 var(--card-side),
+        0 6px 10px rgba(0, 0, 0, 0.6);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s;
+      flex-shrink: 0;
     }
 
-    .poker-card.red {
+    .playing-card.red {
       color: var(--pip-red);
     }
 
-    .poker-card.slot-empty {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1.5px dashed rgba(255, 255, 255, 0.22);
-      box-shadow: none;
-      animation: none;
-    }
-
-    .card-corner {
-      font-size: 13px;
+    .card-top-left {
+      font-size: 12px;
       line-height: 1;
       text-align: left;
     }
 
     .card-center-suit {
-      font-size: 24px;
+      font-size: 22px;
       line-height: 1;
       text-align: center;
     }
 
-    @keyframes dealPop {
-      0% { transform: translateY(-25px) scale(0.7); opacity: 0; }
+    .card-bottom-right {
+      font-size: 11px;
+      line-height: 1;
+      text-align: right;
+      transform: rotate(180deg);
+    }
+
+    .playing-card.drop-anim {
+      animation: slamCard 0.28s cubic-bezier(0.17, 0.89, 0.32, 1.28);
+    }
+
+    .playing-card.hand-deal-anim {
+      animation: handPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    @keyframes handPopIn {
+      0% { transform: translateY(-45px) scale(0.5); opacity: 0; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    /* =========================================================
-       DEK PEMAIN (2 KARTU PRIBADI & TOMBOL TARUHAN)
-       ========================================================= */
+    @keyframes slamCard {
+      0% { transform: translateZ(90px) scale(1.35); opacity: 0.7; }
+      100% { transform: translateZ(0px) scale(1); opacity: 1; }
+    }
+
+    /* Area Tangan Pemain (13 Kartu Remi) */
     .player-dock {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), #020617);
-      padding: 10px 10px 14px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), #020617);
+      padding: 8px 8px 14px;
       border-top: 1px solid rgba(255,255,255,0.12);
       z-index: 20;
     }
@@ -467,53 +513,75 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
+      padding: 0 4px;
       font-size: 12px;
     }
 
-    .my-hand-row {
+    .dock-actions-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .my-two-cards {
-      display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 6px;
+      padding: 2px 4px 6px;
     }
 
-    .my-two-cards .poker-card {
-      width: 56px;
-      height: 82px;
-      border: 2px solid #facc15;
-    }
-
-    .hand-rank-badge {
+    .combo-preview {
       font-size: 11px;
       color: #38bdf8;
       font-weight: 700;
-      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .bet-controls {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      flex: 1;
-      max-width: 230px;
+    .action-btns-group {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
-    .bet-controls button {
-      padding: 9px 6px;
+    .profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 2px 8px;
+      border-radius: 99px;
       font-size: 11px;
-      font-weight: 800;
+      color: #e2e8f0;
+      cursor: pointer;
     }
 
-    /* =========================================================
-       MODAL
-       ========================================================= */
+    .hand-cards {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 14px 6px 6px;
+      justify-content: flex-start;
+      min-height: 102px;
+    }
+
+    @media (min-width: 680px) {
+      .hand-cards { justify-content: center; }
+    }
+
+    .hand-cards .playing-card {
+      cursor: pointer;
+      width: 44px;
+      height: 68px;
+    }
+
+    .hand-cards .playing-card.selected {
+      transform: translateY(-12px);
+      box-shadow:
+        0 5px 0 #eab308,
+        0 10px 18px rgba(250, 204, 21, 0.6);
+      border: 2px solid #facc15;
+    }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -567,6 +635,27 @@
       margin-top: 8px;
     }
 
+    .avatar-picker {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .avatar-opt {
+      font-size: 20px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+    }
+
+    .avatar-opt.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.2);
+    }
+
     .room-lobby-list {
       background: #0f172a;
       border-radius: 10px;
@@ -579,7 +668,7 @@
     .lobby-slot {
       display: flex;
       justify-content: space-between;
-      padding: 6px 4px;
+      padding: 5px 4px;
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .lobby-slot:last-child { border-bottom: none; }
@@ -593,13 +682,13 @@
   <div class="home-screen" id="home-screen">
     <div class="home-card">
       <div class="home-logo">♠️</div>
-      <h1 class="home-title">POKER 5D ARENA</h1>
-      <p class="home-subtitle">Texas Hold'em (2 Kartu) • Multiplayer 2–4 Pemain</p>
+      <h1 class="home-title">CAPSA BANTING 5D</h1>
+      <p class="home-subtitle">Big Two / Cangkul Banting • VS COM & Online Multiplayer</p>
 
-      <!-- Login Google -->
+      <!-- Tampilan Wajib Daftar / Login Google -->
       <div id="auth-login-box">
         <p style="font-size:12px; color:#cbd5e1; margin-bottom:16px; line-height:1.5;">
-          Masuk dengan akun Google untuk menggunakan nama profil otomatis & mabar Poker 2 sampai 4 orang.
+          Silakan masuk menggunakan akun Google untuk menyimpan profil dan bermain Capsa Banting bersama teman secara online.
         </p>
         <button class="google-btn" onclick="loginWithGoogle()">
           <svg width="18" height="18" viewBox="0 0 48 48">
@@ -613,7 +702,7 @@
         <div id="auth-status-msg" style="font-size:11px; color:#f87171; margin-top:10px;"></div>
       </div>
 
-      <!-- Menu Setelah Login -->
+      <!-- Tampilan Menu Beranda Setelah Login -->
       <div id="home-menu-box" style="display:none;">
         <div class="user-welcome-box">
           <div class="user-welcome-left">
@@ -629,16 +718,16 @@
         <div class="home-menu-btns">
           <button class="menu-mode-btn primary" onclick="enterSoloFromHome()">
             <div style="text-align:left;">
-              🤖 VS COM (4 Kursi)
-              <span class="desc">Latihan Texas Hold'em Lawan 3 Bot</span>
+              🤖 VS COM
+              <span class="desc">Lawan 3 Bot AI Capsa Banting (13 Kartu)</span>
             </div>
             <span style="font-size:20px;">▶️</span>
           </button>
 
           <button class="menu-mode-btn success" onclick="enterMultiplayerFromHome()">
             <div style="text-align:left;">
-              🌐 VS Multi Player (2–4P)
-              <span class="desc">Mabar Online Real-Time Tanpa Bot</span>
+              🌐 VS Multi Player
+              <span class="desc">Buat Room / Gabung Mabar Real-Time (2–4P)</span>
             </div>
             <span style="font-size:20px;">🚀</span>
           </button>
@@ -647,10 +736,18 @@
     </div>
   </div>
 
-  <!-- Header HUD -->
+  <!-- Animasi Kocok & Bagi Kartu Overlay -->
+  <div class="deal-overlay" id="deal-overlay">
+    <div class="deal-center-deck" id="deal-deck-stage">
+      <div class="deal-card-back">♠️</div>
+      <div class="deal-label" id="deal-label">Mengocok & Membagikan 13 Kartu...</div>
+    </div>
+  </div>
+
+  <!-- Header -->
   <div class="hud">
     <div class="hud-title">
-      ♠️ POKER 5D
+      ♠️ CAPSA 5D
       <span class="mode-pill" id="mode-badge">VS COM</span>
     </div>
     <div class="hud-controls">
@@ -662,80 +759,77 @@
 
   <!-- Bar Lawan -->
   <div class="opponents-bar">
-    <div class="player-badge" id="opp-box-0">
-      <div class="opp-name" id="opp-name-0">-</div>
-      <div class="opp-chips" id="opp-chips-0">🪙 10.000</div>
-      <div class="opp-mini-cards" id="opp-cards-0"></div>
-    </div>
-    <div class="player-badge" id="opp-box-1">
-      <div class="opp-name" id="opp-name-1">-</div>
-      <div class="opp-chips" id="opp-chips-1">🪙 10.000</div>
-      <div class="opp-mini-cards" id="opp-cards-1"></div>
-    </div>
-    <div class="player-badge" id="opp-box-2">
-      <div class="opp-name" id="opp-name-2">-</div>
-      <div class="opp-chips" id="opp-chips-2">🪙 10.000</div>
-      <div class="opp-mini-cards" id="opp-cards-2"></div>
-    </div>
+    <div class="player-badge" id="badge-1"><div id="name-1">🤖 COM Kiri</div><span id="count-1">13 kartu</span></div>
+    <div class="player-badge" id="badge-2"><div id="name-2">🤖 COM Atas</div><span id="count-2">13 kartu</span></div>
+    <div class="player-badge" id="badge-3"><div id="name-3">🤖 COM Kanan</div><span id="count-3">13 kartu</span></div>
   </div>
 
-  <!-- Arena Meja 5D -->
+  <!-- Arena Meja 3D -->
   <div class="arena-wrapper" id="arena">
     <div class="table-3d">
-      <div class="status-banner" id="status-text">Menunggu ronde dimulai...</div>
-      <div class="pot-display">💰 POT: <span id="pot-amount">0</span></div>
-      <div class="stage-pill" id="stage-label">PRE-FLOP</div>
-      <div class="community-cards" id="community-cards"></div>
+      <div class="status-banner" id="status-text">Memulai permainan Capsa Banting...</div>
+      <div class="board-track" id="board-track"></div>
+      <div class="ends-info" id="ends-info">
+        <span>Meja: <strong id="table-combo-label" style="color:#facc15">Bebas (Jalan Pertama)</strong></span>
+        <span>|</span>
+        <span>Urutan: <strong style="color:#38bdf8">3 → A → 2♠</strong></span>
+      </div>
     </div>
   </div>
 
-  <!-- Dek Pemain (2 Kartu Pribadi + Aksi Taruhan) -->
+  <!-- Dek Pemain -->
   <div class="player-dock">
     <div class="dock-header">
-      <div>
-        <strong id="my-name-label" style="color:#f8fafc;">Pemain</strong> •
-        <span style="color:#facc15; font-weight:800;">🪙 <span id="my-chips-label">10.000</span></span>
-      </div>
-      <div id="turn-indicator" style="font-weight:700; color:#38bdf8;">Menunggu...</div>
-    </div>
-
-    <div class="my-hand-row">
-      <div>
-        <div class="my-two-cards" id="my-cards-container"></div>
-        <div class="hand-rank-badge" id="my-hand-rank">Kombinasi: -</div>
-      </div>
-
-      <div class="bet-controls">
-        <button class="danger" id="btn-fold" onclick="playerAction('fold')">❌ FOLD</button>
-        <button class="success" id="btn-call" onclick="playerAction('call')">✅ CHECK</button>
-        <button class="primary" id="btn-raise" onclick="playerAction('raise')">⬆️ RAISE +200</button>
-        <button style="background:#7c3aed;" id="btn-allin" onclick="playerAction('allin')">🔥 ALL-IN</button>
+      <div id="turn-indicator">Giliran: <strong>Kamu</strong></div>
+      <div class="profile-pill" onclick="openMultiplayerModal()" title="Ubah Profil Pemain">
+        <span id="my-profile-label">😎 Pemain</span> ✏️
       </div>
     </div>
+
+    <div class="dock-actions-bar">
+      <div class="combo-preview" id="combo-preview">Pilih kartu (1, 2, 3, atau 5 kartu)</div>
+      <div class="action-btns-group">
+        <button onclick="clearSelectedCards()" style="padding:5px 8px; font-size:11px;">🔄 Batal</button>
+        <button id="btn-pass" onclick="playerPass()" style="background:#dc2626; padding:5px 9px; font-size:11px;">⏭️ Lewat</button>
+        <button class="primary" id="btn-play-cards" onclick="playerPlaySelected()" style="padding:5px 11px; font-size:11px;" disabled>💥 Banting</button>
+      </div>
+    </div>
+
+    <div class="hand-cards" id="player-hand"></div>
   </div>
 
   <!-- Modal Hasil Ronde -->
   <div class="modal-backdrop" id="result-modal">
     <div class="modal-card">
-      <h3 id="result-title">🏆 Pemenang Ronde!</h3>
+      <h3 id="result-title">🏆 Permainan Selesai!</h3>
       <p id="result-desc" style="font-size:13px; color:#cbd5e1; line-height:1.5; white-space:pre-line;"></p>
       <div class="modal-actions">
-        <button class="primary" id="btn-next-round" onclick="handleNextRound()">🔄 Ronde Berikutnya</button>
+        <button class="primary" id="btn-play-again" onclick="handlePlayAgain()">🔄 Main Lagi</button>
         <button onclick="backToHome()">🏠 Beranda</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Multiplayer Online -->
+  <!-- Modal Profil & Multiplayer Online -->
   <div class="modal-backdrop" id="mp-modal">
     <div class="modal-card">
-      <h3>🌐 Room Poker Online (2–4P)</h3>
+      <h3>🌐 Profil & Capsa Online</h3>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:8px;">
-        Nama otomatis memakai akun Google-mu. Buat atau gabung Kode Room (murni pemain tanpa bot).
+        Atur nama profilmu, lalu buat atau gabung Room Capsa Banting bareng teman (2–4 Pemain tanpa bot).
       </p>
 
+      <!-- Pilih Avatar & Nama Profil -->
+      <div class="avatar-picker" id="avatar-picker">
+        <span class="avatar-opt selected" onclick="selectAvatar('😎', this)">😎</span>
+        <span class="avatar-opt" onclick="selectAvatar('👑', this)">👑</span>
+        <span class="avatar-opt" onclick="selectAvatar('🔥', this)">🔥</span>
+        <span class="avatar-opt" onclick="selectAvatar('🦁', this)">🦁</span>
+        <span class="avatar-opt" onclick="selectAvatar('🎮', this)">🎮</span>
+      </div>
+      <input type="text" id="player-name-input" class="room-input" placeholder="Nama Profil Google" maxlength="16" oninput="saveProfileLocal()" />
+
       <div id="mp-setup-view">
-        <input type="text" id="room-code-input" class="room-input" placeholder="Kode Room (Contoh: POKER88)" maxlength="10" style="text-transform:uppercase; letter-spacing:2px;" />
+        <input type="text" id="room-code-input" class="room-input" placeholder="Kode Room (Contoh: CAPSA88)" maxlength="10" style="text-transform:uppercase; letter-spacing:2px;" />
         <div class="modal-actions">
           <button class="success" onclick="createOnlineRoom()">➕ Buat Room</button>
           <button class="primary" onclick="joinOnlineRoom()">🚀 Gabung Room</button>
@@ -748,28 +842,28 @@
         </div>
         <div class="room-lobby-list" id="lobby-players-list"></div>
         <p style="font-size:11px; color:#94a3b8; margin-top:8px;">
-          *Minimal 2 pemain, maksimal 4 pemain. Komputer tidak masuk ke room.
+          *Minimal 2 pemain, maksimal 4 pemain (13 kartu/orang). Slot kosong tidak diisi komputer.
         </p>
         <div class="modal-actions">
-          <button class="primary" id="btn-start-online" onclick="hostStartOnlineRound(true)" style="display:none;">▶️ Mulai Poker</button>
+          <button class="primary" id="btn-start-online" onclick="hostStartOnlineGame()" style="display:none;">▶️ Mulai Game</button>
           <button onclick="leaveOnlineRoom()" style="background:#dc2626;">Keluar Room</button>
         </div>
       </div>
 
       <div style="margin-top:12px;">
-        <button onclick="closeMultiplayerModal()" style="width:100%; background:#334155;">Tutup</button>
+        <button onclick="closeMultiplayerModal()" style="width:100%; background:#334155;">Simpan & Tutup</button>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (Compat untuk Single-File HTML) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     /* =========================================================
-       1. KONFIGURASI FIREBASE (MENGGUNAKAN PROJECT YANG SAMA)
+       1. KONFIGURASI FIREBASE PROJECT MILIKMU
        ========================================================= */
     const firebaseConfig = {
       apiKey: "AIzaSyADrW5oY2nmyK10MqiUiQ6NyDbS259wqlQ",
@@ -787,22 +881,70 @@
     let currentGoogleUser = null;
 
     try {
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
       db = firebase.database();
       auth = firebase.auth();
     } catch (e) {
       console.error("Firebase init error:", e);
     }
 
-    function getMyGoogleName() {
+    /* =========================================================
+       2. PROFIL PEMAIN & SINKRONISASI AKUN GOOGLE
+       ========================================================= */
+    let userProfile = {
+      avatar: localStorage.getItem('capsa5d_avatar') || '😎',
+      name: localStorage.getItem('capsa5d_custom_name') || ''
+    };
+
+    function resolveActivePlayerName() {
+      const custom = (userProfile.name || '').trim();
+      if (custom && custom !== 'Kamu' && custom !== 'Pemain') return custom;
       if (currentGoogleUser && currentGoogleUser.displayName) {
         return currentGoogleUser.displayName.trim();
       }
       return 'Pemain';
     }
 
+    function getFormattedMyName() {
+      return `${userProfile.avatar} ${resolveActivePlayerName()}`;
+    }
+
+    function selectAvatar(emoji, el) {
+      userProfile.avatar = emoji;
+      localStorage.setItem('capsa5d_avatar', emoji);
+      document.querySelectorAll('.avatar-opt').forEach(opt => opt.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      syncProfileUI();
+    }
+
+    function saveProfileLocal() {
+      const inputEl = document.getElementById('player-name-input');
+      if (!inputEl) return;
+      const val = inputEl.value.trim();
+      userProfile.name = val;
+      if (val) {
+        localStorage.setItem('capsa5d_custom_name', val);
+      } else {
+        localStorage.removeItem('capsa5d_custom_name');
+      }
+      syncProfileUI();
+    }
+
+    function syncProfileUI() {
+      const formatted = getFormattedMyName();
+      const labelEl = document.getElementById('my-profile-label');
+      if (labelEl) labelEl.textContent = formatted;
+
+      if (gameState.mode === 'solo' && gameState.players[0]) {
+        gameState.players[0].name = formatted;
+        renderAll();
+      }
+    }
+
     /* =========================================================
-       2. AUTENTIKASI GOOGLE & NAVIGASI BERANDA
+       3. AUTENTIKASI GOOGLE & BERANDA UTAMA
        ========================================================= */
     if (auth) {
       auth.onAuthStateChanged((user) => {
@@ -814,18 +956,31 @@
           loginBox.style.display = 'none';
           menuBox.style.display = 'block';
 
-          const displayName = getMyGoogleName();
-          const photoURL = user.photoURL || 'https://ui-avatars.com/api/?background=f59e0b&color=000&name=' + encodeURIComponent(displayName);
+          const googleFullName = (user.displayName || 'Pemain').trim();
+          const photoURL = user.photoURL || 'https://ui-avatars.com/api/?background=f59e0b&color=000&name=' + encodeURIComponent(googleFullName);
 
-          document.getElementById('home-user-name').textContent = displayName;
-          document.getElementById('home-user-email').textContent = user.email || 'Google Verified';
+          document.getElementById('home-user-name').textContent = googleFullName;
+          document.getElementById('home-user-email').textContent = user.email || 'Akun Google Terhubung';
           document.getElementById('home-user-photo').src = photoURL;
-          document.getElementById('my-name-label').textContent = displayName;
+
+          const savedCustom = localStorage.getItem('capsa5d_custom_name');
+          if (!savedCustom || savedCustom === 'Kamu' || savedCustom === 'Pemain') {
+            userProfile.name = googleFullName;
+            localStorage.setItem('capsa5d_custom_name', googleFullName);
+          } else {
+            userProfile.name = savedCustom;
+          }
+
+          const nameInput = document.getElementById('player-name-input');
+          if (nameInput) nameInput.value = userProfile.name;
+
+          syncProfileUI();
 
           if (db) {
-            db.ref(`poker_users/${user.uid}`).update({
+            db.ref(`capsa_users/${user.uid}`).update({
               uid: user.uid,
-              name: displayName,
+              name: googleFullName,
+              profileName: resolveActivePlayerName(),
               email: user.email || '',
               photoURL: photoURL,
               lastLogin: Date.now()
@@ -841,14 +996,14 @@
 
     async function loginWithGoogle() {
       if (!auth) return;
-      const msg = document.getElementById('auth-status-msg');
-      msg.textContent = 'Menghubungkan ke Google...';
+      const statusMsg = document.getElementById('auth-status-msg');
+      statusMsg.textContent = 'Menghubungkan ke Google...';
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
         await auth.signInWithPopup(provider);
-        msg.textContent = '';
+        statusMsg.textContent = '';
       } catch (err) {
-        msg.textContent = 'Gagal masuk: ' + (err.message || 'Periksa izin popup');
+        statusMsg.textContent = 'Gagal masuk: ' + (err.message || 'Periksa izin popup / domain Firebase');
       }
     }
 
@@ -877,27 +1032,586 @@
     }
 
     /* =========================================================
-       3. EFEK SUARA CHIP & KARTU
+       4. ANIMASI BAGIKAN KARTU CAPSA (SHUFFLE & DEAL)
+       ========================================================= */
+    function playDealAnimation(onComplete) {
+      const overlay = document.getElementById('deal-overlay');
+      const stage = document.getElementById('deal-deck-stage');
+      overlay.classList.add('show');
+
+      const targets = [
+        { tx: '0px', ty: '210px', rot: '12deg' },
+        { tx: '-140px', ty: '-160px', rot: '-25deg' },
+        { tx: '0px', ty: '-185px', rot: '18deg' },
+        { tx: '140px', ty: '-160px', rot: '25deg' }
+      ];
+
+      let step = 0;
+      const totalFly = 12;
+      const interval = setInterval(() => {
+        const t = targets[step % 4];
+        const cardEl = document.createElement('div');
+        cardEl.className = 'deal-card-back deal-fly';
+        cardEl.textContent = '🂠';
+        cardEl.style.setProperty('--tx', t.tx);
+        cardEl.style.setProperty('--ty', t.ty);
+        cardEl.style.setProperty('--rot', t.rot);
+        stage.appendChild(cardEl);
+
+        playClackSound(false);
+        setTimeout(() => cardEl.remove(), 430);
+
+        step++;
+        if (step >= totalFly) {
+          clearInterval(interval);
+          setTimeout(() => {
+            overlay.classList.remove('show');
+            if (onComplete) onComplete();
+          }, 320);
+        }
+      }, 95);
+    }
+
+    /* =========================================================
+       5. EFEK SUARA BANTING KARTU (WEB AUDIO API)
        ========================================================= */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playPokerSound(type = 'card') {
+    function playClackSound(isPass = false) {
       try {
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = type === 'chip' ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(type === 'chip' ? 620 : 260, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(type === 'chip' ? 320 : 90, audioCtx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.09);
+        osc.type = isPass ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(isPass ? 180 : 310, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isPass ? 110 : 65, audioCtx.currentTime + 0.09);
+        gain.gain.setValueAtTime(0.38, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.09);
+        osc.stop(audioCtx.currentTime + 0.1);
       } catch (e) {}
     }
 
-    function triggerShake() {
+    /* =========================================================
+       6. ATURAN & EVALUATOR CAPSA BANTING (BIG TWO)
+       ========================================================= */
+    // Nilai kartu Capsa: 3=3 ... 10=10, J=11, Q=12, K=13, A=14, 2=15
+    const CAPSA_RANKS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+    // Kembang Capsa: 0=♦ (Wajik), 1=♣ (Keriting), 2=♥ (Hati), 3=♠ (Sekop)
+    const CAPSA_SUITS = ['♦', '♣', '♥', '♠'];
+    const RANK_TEXT = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A', 15: '2' };
+
+    function rankLabel(r) {
+      return RANK_TEXT[r] || String(r);
+    }
+
+    function cardPower(c) {
+      return c.r * 10 + c.s;
+    }
+
+    function sortCapsaCards(cards) {
+      return [...cards].sort((a, b) => cardPower(a) - cardPower(b));
+    }
+
+    function createFullCapsaDeck() {
+      const deck = [];
+      for (const r of CAPSA_RANKS) {
+        for (let s = 0; s < 4; s++) {
+          deck.push({ r, s, id: `${r}-${s}` });
+        }
+      }
+      return deck;
+    }
+
+    function shuffleDeck(deck) {
+      const arr = [...deck];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Analisis kombinasi kartu Capsa Banting (1, 2, 3, atau 5 kartu)
+    function analyzeCapsaCombo(cards) {
+      if (!cards || cards.length === 0) return null;
+      const sorted = sortCapsaCards(cards);
+      const len = sorted.length;
+
+      if (len === 1) {
+        const c = sorted[0];
+        return {
+          count: 1,
+          type: 'SINGLE',
+          tier: 1,
+          strength: cardPower(c),
+          label: `Single ${rankLabel(c.r)}${CAPSA_SUITS[c.s]}`
+        };
+      }
+
+      if (len === 2) {
+        if (sorted[0].r === sorted[1].r) {
+          return {
+            count: 2,
+            type: 'PAIR',
+            tier: 1,
+            strength: cardPower(sorted[1]),
+            label: `Pair ${rankLabel(sorted[1].r)}`
+          };
+        }
+        return null;
+      }
+
+      if (len === 3) {
+        if (sorted[0].r === sorted[1].r && sorted[1].r === sorted[2].r) {
+          return {
+            count: 3,
+            type: 'TRIPS',
+            tier: 1,
+            strength: cardPower(sorted[2]),
+            label: `Three of a Kind ${rankLabel(sorted[2].r)}`
+          };
+        }
+        return null;
+      }
+
+      if (len === 5) {
+        const isFlush = sorted.every(c => c.s === sorted[0].s);
+        // Cek Straight (dalam Capsa Banting, 2 tidak menyambung dengan 3 atau A-2-3-4-5 / J-Q-K-A-2 tergantung variasi, kita pakai standar 3..A)
+        let isStraight = true;
+        for (let i = 1; i < 5; i++) {
+          if (sorted[i].r !== sorted[i - 1].r + 1 || sorted[i].r === 15) {
+            isStraight = false;
+            break;
+          }
+        }
+
+        const counts = {};
+        sorted.forEach(c => counts[c.r] = (counts[c.r] || 0) + 1);
+        const groups = Object.entries(counts)
+          .map(([r, cnt]) => ({ r: Number(r), cnt }))
+          .sort((a, b) => b.cnt - a.cnt || b.r - a.r);
+
+        if (isFlush && isStraight) {
+          return {
+            count: 5,
+            type: 'STRAIGHT_FLUSH',
+            tier: 5,
+            strength: cardPower(sorted[4]),
+            label: `🔥 Straight Flush (${rankLabel(sorted[4].r)}${CAPSA_SUITS[sorted[4].s]})`
+          };
+        }
+
+        if (groups[0].cnt === 4) {
+          return {
+            count: 5,
+            type: 'FOUR_OF_A_KIND',
+            tier: 4,
+            strength: groups[0].r * 10,
+            label: `💣 Four of a Kind (${rankLabel(groups[0].r)})`
+          };
+        }
+
+        if (groups[0].cnt === 3 && groups[1].cnt === 2) {
+          return {
+            count: 5,
+            type: 'FULL_HOUSE',
+            tier: 3,
+            strength: groups[0].r * 10,
+            label: `🏠 Full House (${rankLabel(groups[0].r)})`
+          };
+        }
+
+        if (isFlush) {
+          return {
+            count: 5,
+            type: 'FLUSH',
+            tier: 2,
+            strength: sorted[4].s * 1000 + cardPower(sorted[4]),
+            label: `♠️ Flush ${CAPSA_SUITS[sorted[4].s]}`
+          };
+        }
+
+        if (isStraight) {
+          return {
+            count: 5,
+            type: 'STRAIGHT',
+            tier: 1,
+            strength: cardPower(sorted[4]),
+            label: `📈 Straight (${rankLabel(sorted[4].r)})`
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function canBeatTableCombo(candidateCombo, tableCombo, mustInclude3D = false, chosenCards = []) {
+      if (!candidateCombo) return false;
+
+      if (mustInclude3D) {
+        const has3D = chosenCards.some(c => c.r === 3 && c.s === 0);
+        if (!has3D) return false;
+      }
+
+      if (!tableCombo) return true;
+      if (candidateCombo.count !== tableCombo.count) return false;
+
+      if (candidateCombo.count === 5) {
+        if (candidateCombo.tier > tableCombo.tier) return true;
+        if (candidateCombo.tier < tableCombo.tier) return false;
+      }
+
+      return candidateCombo.strength > tableCombo.strength;
+    }
+
+    function createPlayingCardElement(card, isSelected = false, isNew = false, dealDelayIdx = -1) {
+      const el = document.createElement('div');
+      const suitChar = CAPSA_SUITS[card.s];
+      const isRed = (card.s === 0 || card.s === 2);
+      const rTxt = rankLabel(card.r);
+
+      el.className = 'playing-card';
+      if (isRed) el.classList.add('red');
+      if (isSelected) el.classList.add('selected');
+      if (isNew) el.classList.add('drop-anim');
+      if (dealDelayIdx >= 0) {
+        el.classList.add('hand-deal-anim');
+        el.style.animationDelay = `${dealDelayIdx * 0.04}s`;
+      }
+
+      el.innerHTML = `
+        <div class="card-top-left">${rTxt}<br>${suitChar}</div>
+        <div class="card-center-suit">${suitChar}</div>
+        <div class="card-bottom-right">${rTxt}<br>${suitChar}</div>
+      `;
+      return el;
+    }
+
+    /* =========================================================
+       7. STATE PERMAINAN (SOLO VS COM & MULTIPLAYER TANPA BOT)
+       ========================================================= */
+    let gameState = {
+      mode: 'solo', // 'solo' | 'online'
+      roomCode: null,
+      mySeat: 0,
+      isHost: true,
+      animateHandDeal: false,
+      lastRoundId: null,
+      players: [
+        { name: getFormattedMyName(), isBot: false, hand: [], passed: false },
+        { name: '🤖 COM Kiri', isBot: true, hand: [], passed: false },
+        { name: '🤖 COM Atas', isBot: true, hand: [], passed: false },
+        { name: '🤖 COM Kanan', isBot: true, hand: [], passed: false }
+      ],
+      tableCards: [],
+      tableCombo: null,
+      lastPlaySeat: -1,
+      isFirstTurnOfRound: true,
+      turn: 0,
+      passCount: 0,
+      gameOver: false,
+      lastWasPass: false,
+      lastActionText: 'Selamat datang di Capsa Banting 5D!'
+    };
+
+    let selectedCardIds = new Set();
+    let botTimer = null;
+    let roomListenerRef = null;
+
+    /* =========================================================
+       8. ENGINE GAMEPLAY CAPSA BANTING
+       ========================================================= */
+    function resetToSolo() {
+      leaveOnlineRoom(true);
+      gameState.mode = 'solo';
+      gameState.mySeat = 0;
+      gameState.isHost = true;
+      document.getElementById('mode-badge').textContent = 'VS COM';
+      startNewSoloGame();
+    }
+
+    function startNewSoloGame() {
+      clearTimeout(botTimer);
+      selectedCardIds.clear();
+      document.getElementById('result-modal').classList.remove('show');
+      document.getElementById('board-track').innerHTML = '';
+      document.getElementById('player-hand').innerHTML = '';
+
+      const deck = shuffleDeck(createFullCapsaDeck());
+      gameState.players = [
+        { name: getFormattedMyName(), isBot: false, hand: sortCapsaCards(deck.slice(0, 13)), passed: false },
+        { name: '🤖 COM Kiri', isBot: true, hand: sortCapsaCards(deck.slice(13, 26)), passed: false },
+        { name: '🤖 COM Atas', isBot: true, hand: sortCapsaCards(deck.slice(26, 39)), passed: false },
+        { name: '🤖 COM Kanan', isBot: true, hand: sortCapsaCards(deck.slice(39, 52)), passed: false }
+      ];
+      gameState.tableCards = [];
+      gameState.tableCombo = null;
+      gameState.lastPlaySeat = -1;
+      gameState.isFirstTurnOfRound = true;
+      gameState.passCount = 0;
+      gameState.gameOver = false;
+      gameState.lastWasPass = false;
+
+      // Pemegang 3♦ mulai duluan
+      let starter = 0;
+      gameState.players.forEach((p, idx) => {
+        if (p.hand.some(c => c.r === 3 && c.s === 0)) starter = idx;
+      });
+      gameState.turn = starter;
+      gameState.lastActionText = `${gameState.players[starter].name} pegang 3♦ — Jalan pertama!`;
+
+      playDealAnimation(() => {
+        gameState.animateHandDeal = true;
+        renderAll();
+        gameState.animateHandDeal = false;
+        scheduleBotIfNeeded();
+      });
+    }
+
+    function applyMove(seatIndex, chosenCards) {
+      if (gameState.gameOver) return;
+      const totalPlayers = gameState.players.length;
+      const player = gameState.players[seatIndex];
+      if (!player) return;
+
+      const combo = analyzeCapsaCombo(chosenCards);
+      const must3D = gameState.isFirstTurnOfRound && player.hand.some(c => c.r === 3 && c.s === 0);
+      if (!canBeatTableCombo(combo, gameState.tableCombo, must3D, chosenCards)) return;
+
+      gameState.players.forEach(p => p.passed = false);
+      gameState.lastWasPass = false;
+
+      const chosenIds = new Set(chosenCards.map(c => c.id));
+      player.hand = player.hand.filter(c => !chosenIds.has(c.id));
+
+      gameState.tableCards = sortCapsaCards(chosenCards);
+      gameState.tableCombo = combo;
+      gameState.lastPlaySeat = seatIndex;
+      gameState.isFirstTurnOfRound = false;
+      gameState.passCount = 0;
+      gameState.lastActionText = `💥 ${player.name} banting ${combo.label}!`;
+
+      if (seatIndex === gameState.mySeat) {
+        selectedCardIds.clear();
+      }
+
+      trigger5DImpact(false);
+
+      if (player.hand.length === 0) {
+        let summary = [];
+        gameState.players.forEach(p => {
+          const rem = (p.hand || []).length;
+          summary.push(`${p.name}: sisa ${rem} kartu`);
+        });
+        finishGame(
+          `🏆 ${player.name} MENANG CAPSA!`,
+          `Kartu ${player.name} habis duluan!\n\n${summary.join('\n')}`
+        );
+        return;
+      }
+
+      gameState.turn = (seatIndex + 1) % totalPlayers;
+      syncOrRender();
+    }
+
+    function applyPass(seatIndex) {
+      if (gameState.gameOver || !gameState.tableCombo) return;
+      const totalPlayers = gameState.players.length;
+      const player = gameState.players[seatIndex];
+      if (!player) return;
+
+      player.passed = true;
+      gameState.lastWasPass = true;
+      gameState.passCount += 1;
+
+      if (seatIndex === gameState.mySeat) {
+        selectedCardIds.clear();
+      }
+
+      playClackSound(true);
+
+      // Jika semua lawan lain lewat, pemegang kartu terakhir di meja bebas buka kombinasi baru!
+      if (gameState.passCount >= totalPlayers - 1) {
+        const winnerSeat = gameState.lastPlaySeat;
+        const winnerName = gameState.players[winnerSeat]?.name || 'Pemain';
+        gameState.tableCards = [];
+        gameState.tableCombo = null;
+        gameState.passCount = 0;
+        gameState.players.forEach(p => p.passed = false);
+        gameState.turn = winnerSeat;
+        gameState.lastActionText = `✨ Semua lewat! ${winnerName} bebas buka kartu baru.`;
+        syncOrRender();
+        return;
+      }
+
+      gameState.lastActionText = `⏭️ ${player.name} LEWAT!`;
+      gameState.turn = (seatIndex + 1) % totalPlayers;
+      syncOrRender();
+    }
+
+    function finishGame(title, desc) {
+      gameState.gameOver = true;
+      gameState.lastActionText = title;
+      syncOrRender();
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-desc').textContent = desc;
+      document.getElementById('result-modal').classList.add('show');
+    }
+
+    function handlePlayAgain() {
+      document.getElementById('result-modal').classList.remove('show');
+      if (gameState.mode === 'solo') {
+        startNewSoloGame();
+      } else if (gameState.isHost) {
+        hostStartOnlineGame();
+      }
+    }
+
+    function syncOrRender() {
+      if (gameState.mode === 'online' && db && gameState.roomCode) {
+        db.ref(`capsa_rooms/${gameState.roomCode}/game`).update({
+          players: gameState.players,
+          tableCards: gameState.tableCards,
+          tableCombo: gameState.tableCombo,
+          lastPlaySeat: gameState.lastPlaySeat,
+          isFirstTurnOfRound: gameState.isFirstTurnOfRound,
+          turn: gameState.turn,
+          passCount: gameState.passCount,
+          gameOver: gameState.gameOver,
+          lastWasPass: gameState.lastWasPass,
+          lastActionText: gameState.lastActionText
+        });
+      } else {
+        renderAll();
+        scheduleBotIfNeeded();
+      }
+    }
+
+    /* =========================================================
+       9. KECERDASAN BUATAN BOT CAPSA BANTING (MODE VS COM)
+       ========================================================= */
+    function findBotValidMove(hand, tableCombo, must3D) {
+      const sorted = sortCapsaCards(hand);
+
+      // Kumpulkan semua kandidat kombinasi (Single, Pair, Trips, 5-card)
+      const candidates = [];
+
+      // 1. Single
+      sorted.forEach(c => candidates.push([c]));
+
+      // 2. Pair & Trips
+      const byRank = {};
+      sorted.forEach(c => {
+        if (!byRank[c.r]) byRank[c.r] = [];
+        byRank[c.r].push(c);
+      });
+      Object.values(byRank).forEach(group => {
+        if (group.length >= 2) candidates.push(group.slice(0, 2));
+        if (group.length >= 3) candidates.push(group.slice(0, 3));
+      });
+
+      // 3. 5-Card Combos (Straight, Flush, Full House, Four of a Kind)
+      // Full House
+      const trips = Object.values(byRank).filter(g => g.length >= 3);
+      const pairs = Object.values(byRank).filter(g => g.length >= 2);
+      trips.forEach(t => {
+        pairs.forEach(p => {
+          if (t[0].r !== p[0].r) {
+            candidates.push([...t.slice(0, 3), ...p.slice(0, 2)]);
+          }
+        });
+      });
+
+      // Flush
+      const bySuit = [[], [], [], []];
+      sorted.forEach(c => bySuit[c.s].push(c));
+      bySuit.forEach(sCards => {
+        if (sCards.length >= 5) candidates.push(sCards.slice(0, 5));
+      });
+
+      // Straight
+      const uniqueRanks = Object.values(byRank).map(g => g[0]).sort((a, b) => a.r - b.r);
+      for (let i = 0; i <= uniqueRanks.length - 5; i++) {
+        const slice5 = uniqueRanks.slice(i, i + 5);
+        if (slice5[4].r - slice5[0].r === 4 && slice5[4].r < 15) {
+          candidates.push(slice5);
+        }
+      }
+
+      // Filter yang valid & urutkan dari kekuatan terkecil agar bot hemat kartu besar
+      const valid = [];
+      for (const cand of candidates) {
+        const combo = analyzeCapsaCombo(cand);
+        if (canBeatTableCombo(combo, tableCombo, must3D, cand)) {
+          valid.push({ cards: cand, combo });
+        }
+      }
+
+      if (valid.length === 0) return null;
+
+      // Jika meja kosong, prioritaskan buang kombinasi 5 kartu / pair kecil dulu
+      if (!tableCombo) {
+        valid.sort((a, b) => b.combo.count - a.combo.count || a.combo.strength - b.combo.strength);
+      } else {
+        valid.sort((a, b) => a.combo.tier - b.combo.tier || a.combo.strength - b.combo.strength);
+      }
+
+      return valid[0].cards;
+    }
+
+    function scheduleBotIfNeeded() {
+      clearTimeout(botTimer);
+      if (gameState.gameOver || gameState.mode === 'online') return;
+
+      const currentPlayer = gameState.players[gameState.turn];
+      if (!currentPlayer || !currentPlayer.isBot) return;
+
+      botTimer = setTimeout(() => {
+        const must3D = gameState.isFirstTurnOfRound && currentPlayer.hand.some(c => c.r === 3 && c.s === 0);
+        const moveCards = findBotValidMove(currentPlayer.hand, gameState.tableCombo, must3D);
+
+        if (moveCards) {
+          applyMove(gameState.turn, moveCards);
+        } else {
+          applyPass(gameState.turn);
+        }
+      }, 1000);
+    }
+
+    /* =========================================================
+       10. INTERAKSI PEMAIN & EFEK 5D
+       ========================================================= */
+    function toggleSelectCard(cardId) {
+      if (selectedCardIds.has(cardId)) {
+        selectedCardIds.delete(cardId);
+      } else {
+        if (selectedCardIds.size >= 5) return;
+        selectedCardIds.add(cardId);
+      }
+      renderAll();
+    }
+
+    function clearSelectedCards() {
+      selectedCardIds.clear();
+      renderAll();
+    }
+
+    function playerPlaySelected() {
+      if (gameState.gameOver || gameState.turn !== gameState.mySeat) return;
+      const myHand = gameState.players[gameState.mySeat]?.hand || [];
+      const chosen = myHand.filter(c => selectedCardIds.has(c.id));
+      applyMove(gameState.mySeat, chosen);
+    }
+
+    function playerPass() {
+      if (gameState.gameOver || gameState.turn !== gameState.mySeat || !gameState.tableCombo) return;
+      applyPass(gameState.mySeat);
+    }
+
+    function trigger5DImpact(isPass = false) {
+      playClackSound(isPass);
       if (navigator.vibrate) navigator.vibrate(35);
       const arena = document.getElementById('arena');
       arena.classList.remove('shake');
@@ -906,556 +1620,153 @@
     }
 
     /* =========================================================
-       4. DECK KARTU REMI & EVALUATOR TEXAS HOLD'EM (7 KARTU)
+       11. RENDER TAMPILAN KE LAYAR (RAPI DI DALAM KOTAK HIJAU)
        ========================================================= */
-    const SUITS = ['♠', '♥', '♦', '♣'];
-    const RANKS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; // 11=J, 12=Q, 13=K, 14=A
-    const RANK_LABELS = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
-
-    function formatRank(r) {
-      return RANK_LABELS[r] || String(r);
-    }
-
-    function isRedSuit(s) {
-      return s === '♥' || s === '♦';
-    }
-
-    function createShuffledDeck() {
-      const deck = [];
-      for (const s of SUITS) {
-        for (const r of RANKS) {
-          deck.push({ r, s });
-        }
-      }
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
-      return deck;
-    }
-
-    // Evaluasi kombinasi terbaik dari 5 sampai 7 kartu (2 kartu tangan + 5 kartu meja)
-    function evaluateBestHand(cards) {
-      if (!cards || cards.length < 2) return { score: 0, name: '-' };
-
-      // Ambil semua kombinasi 5 kartu (jika >= 5 kartu)
-      const combos = [];
-      if (cards.length < 5) {
-        combos.push(cards);
+    function renderAll() {
+      const statusEl = document.getElementById('status-text');
+      statusEl.textContent = gameState.lastActionText;
+      if (gameState.lastWasPass) {
+        statusEl.classList.add('pass-alert');
       } else {
-        const n = cards.length;
-        for (let a = 0; a < n - 4; a++)
-          for (let b = a + 1; b < n - 3; b++)
-            for (let c = b + 1; c < n - 2; c++)
-              for (let d = c + 1; d < n - 1; d++)
-                for (let e = d + 1; e < n; e++)
-                  combos.push([cards[a], cards[b], cards[c], cards[d], cards[e]]);
+        statusEl.classList.remove('pass-alert');
       }
 
-      let best = { score: -1, name: 'High Card' };
-      for (const hand of combos) {
-        const res = score5Cards(hand);
-        if (res.score > best.score) best = res;
-      }
-      return best;
-    }
+      const tableLabelEl = document.getElementById('table-combo-label');
+      tableLabelEl.textContent = gameState.tableCombo
+        ? gameState.tableCombo.label
+        : 'Bebas (Buka Kartu Baru)';
 
-    function score5Cards(hand) {
-      const ranks = hand.map(c => c.r).sort((a, b) => b - a);
-      const suits = hand.map(c => c.s);
-      const isFlush = hand.length === 5 && suits.every(s => s === suits[0]);
-
-      // Hitung frekuensi rank
-      const counts = {};
-      ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
-      const groups = Object.entries(counts)
-        .map(([r, cnt]) => ({ r: Number(r), cnt }))
-        .sort((a, b) => b.cnt - a.cnt || b.r - a.r);
-
-      // Cek Straight
-      let isStraight = false;
-      let straightHigh = 0;
-      if (hand.length === 5 && groups.length === 5) {
-        if (ranks[0] - ranks[4] === 4) {
-          isStraight = true;
-          straightHigh = ranks[0];
-        } else if (ranks[0] === 14 && ranks[1] === 5 && ranks[2] === 4 && ranks[3] === 3 && ranks[4] === 2) {
-          isStraight = true;
-          straightHigh = 5; // Ace-low straight (A-2-3-4-5)
-        }
+      // Render badge lawan sesuai jumlah pemain aktif
+      const totalPlayers = gameState.players.length;
+      const opponents = [];
+      for (let offset = 1; offset < totalPlayers; offset++) {
+        opponents.push((gameState.mySeat + offset) % totalPlayers);
       }
 
-      const tieBreaker = groups.reduce((acc, g, idx) => acc + g.r * Math.pow(15, 4 - idx), 0);
-
-      if (isFlush && isStraight) {
-        if (straightHigh === 14) return { score: 9e7 + straightHigh, name: '👑 Royal Flush' };
-        return { score: 8e7 + straightHigh, name: '🔥 Straight Flush' };
-      }
-      if (groups[0].cnt === 4) return { score: 7e7 + tieBreaker, name: '💎 Four of a Kind' };
-      if (groups[0].cnt === 3 && groups[1]?.cnt === 2) return { score: 6e7 + tieBreaker, name: '🏠 Full House' };
-      if (isFlush) return { score: 5e7 + tieBreaker, name: '♠️ Flush' };
-      if (isStraight) return { score: 4e7 + straightHigh, name: '📈 Straight' };
-      if (groups[0].cnt === 3) return { score: 3e7 + tieBreaker, name: '🎯 Three of a Kind' };
-      if (groups[0].cnt === 2 && groups[1]?.cnt === 2) return { score: 2e7 + tieBreaker, name: '✌️ Two Pair' };
-      if (groups[0].cnt === 2) return { score: 1e7 + tieBreaker, name: '👯 One Pair' };
-      return { score: tieBreaker, name: `High Card (${formatRank(ranks[0])})` };
-    }
-
-    /* =========================================================
-       5. STATE PERMAINAN POKER (SOLO & MULTIPLAYER 2-4P)
-       ========================================================= */
-    const STAGES = ['PRE-FLOP', 'FLOP', 'TURN', 'RIVER', 'SHOWDOWN'];
-    const SMALL_BLIND = 100;
-    const BIG_BLIND = 200;
-
-    let pokerState = {
-      mode: 'solo', // 'solo' | 'online'
-      roomCode: null,
-      mySeat: 0,
-      isHost: true,
-      players: [],
-      deck: [],
-      community: [],
-      stageIdx: 0,
-      pot: 0,
-      currentBet: 0,
-      turn: 0,
-      dealerIdx: 0,
-      gameOver: false,
-      statusText: 'Siap bermain!'
-    };
-
-    let botTimer = null;
-    let roomListenerRef = null;
-
-    /* =========================================================
-       6. LOGIKA RONDE TEXAS HOLD'EM
-       ========================================================= */
-    function resetToSolo() {
-      leaveOnlineRoom(true);
-      pokerState.mode = 'solo';
-      pokerState.mySeat = 0;
-      pokerState.isHost = true;
-      pokerState.dealerIdx = 0;
-      document.getElementById('mode-badge').textContent = 'VS COM';
-
-      pokerState.players = [
-        { uid: 'me', name: getMyGoogleName(), isBot: false, chips: 10000, hand: [], bet: 0, folded: false, acted: false },
-        { uid: 'bot1', name: '🤖 COM Kiri', isBot: true, chips: 10000, hand: [], bet: 0, folded: false, acted: false },
-        { uid: 'bot2', name: '🤖 COM Atas', isBot: true, chips: 10000, hand: [], bet: 0, folded: false, acted: false },
-        { uid: 'bot3', name: '🤖 COM Kanan', isBot: true, chips: 10000, hand: [], bet: 0, folded: false, acted: false }
-      ];
-
-      startNewPokerHand();
-    }
-
-    function startNewPokerHand() {
-      clearTimeout(botTimer);
-      document.getElementById('result-modal').classList.remove('show');
-
-      // Isi ulang chip jika ada pemain yang habis (0)
-      pokerState.players.forEach(p => {
-        if (p.chips < BIG_BLIND) p.chips = 10000;
-        p.bet = 0;
-        p.folded = false;
-        p.acted = false;
-      });
-
-      const n = pokerState.players.length;
-      const deck = createShuffledDeck();
-      pokerState.players.forEach(p => {
-        p.hand = [deck.pop(), deck.pop()]; // Masing-masing 2 kartu pribadi
-      });
-
-      pokerState.deck = deck;
-      pokerState.community = [];
-      pokerState.stageIdx = 0;
-      pokerState.pot = 0;
-      pokerState.gameOver = false;
-
-      // Pasang Small Blind & Big Blind
-      const sbSeat = (pokerState.dealerIdx + 1) % n;
-      const bbSeat = (pokerState.dealerIdx + 2) % n;
-
-      const sbAmt = Math.min(SMALL_BLIND, pokerState.players[sbSeat].chips);
-      pokerState.players[sbSeat].chips -= sbAmt;
-      pokerState.players[sbSeat].bet = sbAmt;
-
-      const bbAmt = Math.min(BIG_BLIND, pokerState.players[bbSeat].chips);
-      pokerState.players[bbSeat].chips -= bbAmt;
-      pokerState.players[bbSeat].bet = bbAmt;
-
-      pokerState.pot = sbAmt + bbAmt;
-      pokerState.currentBet = bbAmt;
-      pokerState.turn = (bbSeat + 1) % n;
-      pokerState.statusText = `2 Kartu dibagikan! Blind ${BIG_BLIND}. Giliran ${pokerState.players[pokerState.turn].name}`;
-
-      playPokerSound('card');
-      syncOrRenderPoker();
-    }
-
-    function playerAction(type) {
-      if (pokerState.gameOver || pokerState.turn !== pokerState.mySeat) return;
-      executeAction(pokerState.mySeat, type);
-    }
-
-    function executeAction(seatIdx, type) {
-      if (pokerState.gameOver) return;
-      const p = pokerState.players[seatIdx];
-      if (!p || p.folded) return;
-
-      const toCall = Math.max(0, pokerState.currentBet - p.bet);
-
-      if (type === 'fold') {
-        p.folded = true;
-        p.acted = true;
-        pokerState.statusText = `❌ ${p.name} FOLD!`;
-        playPokerSound('card');
-      } else if (type === 'call') {
-        const pay = Math.min(toCall, p.chips);
-        p.chips -= pay;
-        p.bet += pay;
-        pokerState.pot += pay;
-        p.acted = true;
-        pokerState.statusText = pay === 0 ? `✅ ${p.name} CHECK` : `✅ ${p.name} CALL (${pay})`;
-        playPokerSound('chip');
-      } else if (type === 'raise') {
-        const raiseTarget = pokerState.currentBet + BIG_BLIND;
-        const need = Math.min(raiseTarget - p.bet, p.chips);
-        p.chips -= need;
-        p.bet += need;
-        pokerState.pot += need;
-        if (p.bet > pokerState.currentBet) {
-          pokerState.currentBet = p.bet;
-          pokerState.players.forEach((other, idx) => {
-            if (idx !== seatIdx && !other.folded && other.chips > 0) other.acted = false;
-          });
-        }
-        p.acted = true;
-        pokerState.statusText = `⬆️ ${p.name} RAISE ke ${p.bet}!`;
-        playPokerSound('chip');
-      } else if (type === 'allin') {
-        const allAmt = p.chips;
-        p.chips = 0;
-        p.bet += allAmt;
-        pokerState.pot += allAmt;
-        if (p.bet > pokerState.currentBet) {
-          pokerState.currentBet = p.bet;
-          pokerState.players.forEach((other, idx) => {
-            if (idx !== seatIdx && !other.folded && other.chips > 0) other.acted = false;
-          });
-        }
-        p.acted = true;
-        pokerState.statusText = `🔥 ${p.name} ALL-IN (${p.bet})!`;
-        triggerShake();
-        playPokerSound('chip');
-      }
-
-      // Cek apakah tersisa 1 pemain yang belum fold
-      const activePlayers = pokerState.players.filter(pl => !pl.folded);
-      if (activePlayers.length === 1) {
-        const loneWinner = activePlayers[0];
-        loneWinner.chips += pokerState.pot;
-        finishPokerRound(
-          `🏆 ${loneWinner.name} MENANG!`,
-          `Semua lawan Fold.\n${loneWinner.name} memboyong Pot 💰 ${pokerState.pot.toLocaleString('id-ID')}!`
-        );
-        return;
-      }
-
-      // Cek apakah semua pemain aktif sudah menyamakan taruhan & beraksi
-      const bettingDone = activePlayers.every(pl => pl.chips === 0 || (pl.acted && pl.bet === pokerState.currentBet));
-      if (bettingDone) {
-        advancePokerStage();
-      } else {
-        pokerState.turn = findNextActiveSeat(seatIdx);
-        syncOrRenderPoker();
-      }
-    }
-
-    function findNextActiveSeat(fromSeat) {
-      const n = pokerState.players.length;
-      for (let step = 1; step <= n; step++) {
-        const idx = (fromSeat + step) % n;
-        const cand = pokerState.players[idx];
-        if (!cand.folded && cand.chips > 0) return idx;
-      }
-      return fromSeat;
-    }
-
-    function advancePokerStage() {
-      // Reset taruhan per fase
-      pokerState.players.forEach(p => {
-        p.bet = 0;
-        p.acted = false;
-      });
-      pokerState.currentBet = 0;
-      pokerState.stageIdx += 1;
-
-      if (pokerState.stageIdx === 1) {
-        // FLOP: buka 3 kartu meja
-        pokerState.community.push(pokerState.deck.pop(), pokerState.deck.pop(), pokerState.deck.pop());
-        pokerState.statusText = '🃏 FLOP: 3 Kartu Meja Terbuka!';
-        playPokerSound('card');
-      } else if (pokerState.stageIdx === 2) {
-        // TURN: buka kartu ke-4
-        pokerState.community.push(pokerState.deck.pop());
-        pokerState.statusText = '🃏 TURN: Kartu Meja Ke-4 Terbuka!';
-        playPokerSound('card');
-      } else if (pokerState.stageIdx === 3) {
-        // RIVER: buka kartu ke-5
-        pokerState.community.push(pokerState.deck.pop());
-        pokerState.statusText = '🃏 RIVER: Kartu Meja Terakhir Terbuka!';
-        playPokerSound('card');
-      } else {
-        // SHOWDOWN: adu 2 kartu pribadi + 5 kartu meja
-        resolveShowdown();
-        return;
-      }
-
-      // Jika semua pemain sudah All-In (tidak ada yang punya chip tersisa untuk bertaruh), lanjut langsung ke Showdown
-      const canStillBet = pokerState.players.filter(p => !p.folded && p.chips > 0);
-      if (canStillBet.length <= 1) {
-        setTimeout(() => advancePokerStage(), 850);
-        syncOrRenderPoker();
-        return;
-      }
-
-      pokerState.turn = findNextActiveSeat(pokerState.dealerIdx);
-      syncOrRenderPoker();
-    }
-
-    function resolveShowdown() {
-      pokerState.stageIdx = 4;
-      let bestScore = -1;
-      let winner = null;
-      const lines = [];
-
-      pokerState.players.forEach(p => {
-        if (p.folded) {
-          lines.push(`${p.name}: ❌ Fold`);
-          return;
-        }
-        const evalRes = evaluateBestHand([...p.hand, ...pokerState.community]);
-        const c1 = `${formatRank(p.hand[0].r)}${p.hand[0].s}`;
-        const c2 = `${formatRank(p.hand[1].r)}${p.hand[1].s}`;
-        lines.push(`${p.name} [${c1} ${c2}]: ${evalRes.name}`);
-        if (evalRes.score > bestScore) {
-          bestScore = evalRes.score;
-          winner = p;
-        }
-      });
-
-      if (winner) {
-        winner.chips += pokerState.pot;
-      }
-
-      triggerShake();
-      finishPokerRound(
-        `🏆 ${winner ? winner.name : 'Pemenang'} Menang Pot 💰 ${pokerState.pot.toLocaleString('id-ID')}!`,
-        lines.join('\n')
-      );
-    }
-
-    function finishPokerRound(title, desc) {
-      pokerState.gameOver = true;
-      pokerState.statusText = title;
-      pokerState.dealerIdx = (pokerState.dealerIdx + 1) % pokerState.players.length;
-      syncOrRenderPoker();
-      document.getElementById('result-title').textContent = title;
-      document.getElementById('result-desc').textContent = desc;
-      document.getElementById('result-modal').classList.add('show');
-    }
-
-    function handleNextRound() {
-      document.getElementById('result-modal').classList.remove('show');
-      if (pokerState.mode === 'solo') {
-        startNewPokerHand();
-      } else if (pokerState.isHost) {
-        hostStartOnlineRound(false);
-      }
-    }
-
-    function syncOrRenderPoker() {
-      if (pokerState.mode === 'online' && db && pokerState.roomCode) {
-        db.ref(`poker_rooms/${pokerState.roomCode}/game`).update({
-          players: pokerState.players,
-          deck: pokerState.deck,
-          community: pokerState.community,
-          stageIdx: pokerState.stageIdx,
-          pot: pokerState.pot,
-          currentBet: pokerState.currentBet,
-          turn: pokerState.turn,
-          dealerIdx: pokerState.dealerIdx,
-          gameOver: pokerState.gameOver,
-          statusText: pokerState.statusText
-        });
-      } else {
-        renderPokerTable();
-        scheduleBotPokerIfNeeded();
-      }
-    }
-
-    /* =========================================================
-       7. AI BOT (HANYA DI MODE VS COM)
-       ========================================================= */
-    function scheduleBotPokerIfNeeded() {
-      clearTimeout(botTimer);
-      if (pokerState.gameOver || pokerState.mode === 'online') return;
-
-      const cur = pokerState.players[pokerState.turn];
-      if (!cur || !cur.isBot || cur.folded) return;
-
-      botTimer = setTimeout(() => {
-        const toCall = Math.max(0, pokerState.currentBet - cur.bet);
-        const strength = evaluateBestHand([...cur.hand, ...pokerState.community]).score;
-
-        if (toCall === 0) {
-          if (strength >= 1e7 && Math.random() < 0.45 && cur.chips > BIG_BLIND) {
-            executeAction(pokerState.turn, 'raise');
-          } else {
-            executeAction(pokerState.turn, 'call');
-          }
-        } else {
-          if (strength < 1e7 && toCall > BIG_BLIND * 2 && Math.random() < 0.5) {
-            executeAction(pokerState.turn, 'fold');
-          } else if (strength >= 2e7 && Math.random() < 0.4 && cur.chips > toCall + BIG_BLIND) {
-            executeAction(pokerState.turn, 'raise');
-          } else {
-            executeAction(pokerState.turn, 'call');
-          }
-        }
-      }, 950);
-    }
-
-    /* =========================================================
-       8. RENDER MEJA POKER KE LAYAR
-       ========================================================= */
-    function createCardHTML(card) {
-      if (!card) return `<div class="poker-card slot-empty"></div>`;
-      const redClass = isRedSuit(card.s) ? 'red' : '';
-      const rTxt = formatRank(card.r);
-      return `
-        <div class="poker-card ${redClass}">
-          <div class="card-corner">${rTxt}<br>${card.s}</div>
-          <div class="card-center-suit">${card.s}</div>
-        </div>
-      `;
-    }
-
-    function renderPokerTable() {
-      document.getElementById('status-text').textContent = pokerState.statusText;
-      document.getElementById('pot-amount').textContent = pokerState.pot.toLocaleString('id-ID');
-      document.getElementById('stage-label').textContent = STAGES[pokerState.stageIdx] || 'PRE-FLOP';
-
-      // Render 5 slot kartu meja
-      const commEl = document.getElementById('community-cards');
-      let commHTML = '';
-      for (let i = 0; i < 5; i++) {
-        commHTML += createCardHTML(pokerState.community[i] || null);
-      }
-      commEl.innerHTML = commHTML;
-
-      // Render lawan (maksimal 3 kursi di atas)
-      const n = pokerState.players.length;
-      const oppSeats = [];
-      for (let offset = 1; offset < n; offset++) {
-        oppSeats.push((pokerState.mySeat + offset) % n);
-      }
-      const slotMap = n === 2 ? [null, oppSeats[0], null] : [oppSeats[0] ?? null, oppSeats[1] ?? null, oppSeats[2] ?? null];
+      const slotMap = totalPlayers === 2 ? [null, opponents[0], null] : [opponents[0] ?? null, opponents[1] ?? null, opponents[2] ?? null];
 
       slotMap.forEach((seat, uiIdx) => {
-        const box = document.getElementById(`opp-box-${uiIdx}`);
-        if (seat === null || !pokerState.players[seat]) {
-          box.style.display = 'none';
+        const badgeEl = document.getElementById(`badge-${uiIdx + 1}`);
+        if (seat === null || !gameState.players[seat]) {
+          badgeEl.style.display = 'none';
           return;
         }
-        box.style.display = 'block';
-        const opp = pokerState.players[seat];
-        document.getElementById(`opp-name-${uiIdx}`).textContent = opp.name;
-        document.getElementById(`opp-chips-${uiIdx}`).textContent = `🪙 ${opp.chips.toLocaleString('id-ID')}`;
+        badgeEl.style.display = 'block';
+        const p = gameState.players[seat];
+        document.getElementById(`name-${uiIdx + 1}`).textContent = p.name;
 
-        box.classList.toggle('active', pokerState.turn === seat && !pokerState.gameOver);
-        box.classList.toggle('folded', !!opp.folded);
-
-        const cardsDiv = document.getElementById(`opp-cards-${uiIdx}`);
-        if (opp.folded) {
-          cardsDiv.innerHTML = `<span style="font-size:10px; color:#fca5a5;">FOLD</span>`;
-        } else if (pokerState.stageIdx === 4 && opp.hand) {
-          // Buka 2 kartu lawan saat SHOWDOWN
-          cardsDiv.innerHTML = opp.hand.map(c =>
-            `<div class="mini-card revealed ${isRedSuit(c.s) ? 'red' : ''}">${formatRank(c.r)}${c.s}</div>`
-          ).join('');
+        if (p.passed) {
+          document.getElementById(`count-${uiIdx + 1}`).textContent = `⏭️ LEWAT (${p.hand ? p.hand.length : 0})`;
+          badgeEl.classList.add('passed');
         } else {
-          // Tertutup rapat selama ronde berlangsung
-          cardsDiv.innerHTML = `<div class="mini-card">🂠</div><div class="mini-card">🂠</div>`;
+          document.getElementById(`count-${uiIdx + 1}`).textContent = p.hand ? `${p.hand.length} kartu` : '0 kartu';
+          badgeEl.classList.remove('passed');
+        }
+
+        if (gameState.turn === seat && !gameState.gameOver) {
+          badgeEl.classList.add('active');
+        } else {
+          badgeEl.classList.remove('active');
         }
       });
 
-      // Render 2 kartu pribadi pemain sendiri
-      const me = pokerState.players[pokerState.mySeat];
-      const myCardsEl = document.getElementById('my-cards-container');
-      const rankBadge = document.getElementById('my-hand-rank');
+      // Render kartu banting terakhir di meja
+      const trackEl = document.getElementById('board-track');
+      trackEl.innerHTML = '';
+      (gameState.tableCards || []).forEach(card => {
+        const cardEl = createPlayingCardElement(card, false, true);
+        trackEl.appendChild(cardEl);
+      });
 
-      if (me) {
-        document.getElementById('my-name-label').textContent = me.name;
-        document.getElementById('my-chips-label').textContent = me.chips.toLocaleString('id-ID');
-        myCardsEl.innerHTML = (me.hand || []).map(c => createCardHTML(c)).join('');
+      // Render 13 kartu tangan pemain
+      const handEl = document.getElementById('player-hand');
+      handEl.innerHTML = '';
+      const myPlayer = gameState.players[gameState.mySeat];
+      const isMyTurn = (gameState.turn === gameState.mySeat && !gameState.gameOver);
 
-        if (me.folded) {
-          rankBadge.textContent = 'Status: ❌ FOLD';
-        } else {
-          const evalMy = evaluateBestHand([...(me.hand || []), ...pokerState.community]);
-          rankBadge.textContent = `Kombinasi: ${evalMy.name}`;
-        }
+      if (myPlayer && myPlayer.hand) {
+        myPlayer.hand.forEach((card, idx) => {
+          const isSel = selectedCardIds.has(card.id);
+          const dealIdx = gameState.animateHandDeal ? idx : -1;
+          const cardEl = createPlayingCardElement(card, isSel, false, dealIdx);
+          cardEl.onclick = () => toggleSelectCard(card.id);
+          handEl.appendChild(cardEl);
+        });
       }
 
-      // Atur status tombol taruhan
-      const isMyTurn = me && !me.folded && !pokerState.gameOver && pokerState.turn === pokerState.mySeat;
-      const toCall = me ? Math.max(0, pokerState.currentBet - me.bet) : 0;
+      // Evaluasi pilihan kartu pemain saat ini
+      const chosenCards = (myPlayer?.hand || []).filter(c => selectedCardIds.has(c.id));
+      const combo = analyzeCapsaCombo(chosenCards);
+      const must3D = gameState.isFirstTurnOfRound && (myPlayer?.hand || []).some(c => c.r === 3 && c.s === 0);
+      const isValidMove = isMyTurn && canBeatTableCombo(combo, gameState.tableCombo, must3D, chosenCards);
 
-      document.getElementById('turn-indicator').textContent = isMyTurn
-        ? '🔥 GILIRAN KAMU!'
-        : `Giliran: ${pokerState.players[pokerState.turn]?.name || '-'}`;
+      const previewEl = document.getElementById('combo-preview');
+      if (chosenCards.length === 0) {
+        previewEl.textContent = must3D
+          ? 'Wajib sertakan 3♦ di jalan pertama!'
+          : 'Pilih kartu (1, 2, 3, atau 5 kartu)';
+        previewEl.style.color = '#38bdf8';
+      } else if (!combo) {
+        previewEl.textContent = `${chosenCards.length} kartu dipilih (Kombinasi belum sah)`;
+        previewEl.style.color = '#f87171';
+      } else if (!isValidMove && isMyTurn) {
+        previewEl.textContent = `${combo.label} — Belum mengalahkan meja`;
+        previewEl.style.color = '#fbbf24';
+      } else {
+        previewEl.textContent = `Siap Banting: ${combo.label}`;
+        previewEl.style.color = '#4ade80';
+      }
 
-      const btnFold = document.getElementById('btn-fold');
-      const btnCall = document.getElementById('btn-call');
-      const btnRaise = document.getElementById('btn-raise');
-      const btnAllin = document.getElementById('btn-allin');
+      const turnText = document.getElementById('turn-indicator');
+      const passBtn = document.getElementById('btn-pass');
+      const playBtn = document.getElementById('btn-play-cards');
 
-      btnFold.disabled = !isMyTurn;
-      btnCall.disabled = !isMyTurn;
-      btnRaise.disabled = !isMyTurn || (me && me.chips <= toCall);
-      btnAllin.disabled = !isMyTurn || (me && me.chips <= 0);
-      btnCall.textContent = toCall > 0 ? `✅ CALL ${Math.min(toCall, me?.chips || 0)}` : '✅ CHECK';
+      playBtn.disabled = !isValidMove;
+      passBtn.disabled = !isMyTurn || !gameState.tableCombo;
+
+      if (isMyTurn) {
+        turnText.innerHTML = `Giliran: <strong style="color:#facc15;">KAMU!</strong>`;
+      } else {
+        const activeP = gameState.players[gameState.turn];
+        turnText.innerHTML = `Giliran: <strong>${activeP ? activeP.name : '-'}</strong>`;
+      }
     }
 
     /* =========================================================
-       9. MULTIPLAYER ONLINE (2–4 PEMAIN ASLI TANPA BOT)
+       12. MULTIPLAYER ONLINE REAL-TIME (MURNI PLAYER TANPA BOT)
        ========================================================= */
     function openMultiplayerModal() {
+      const nameInput = document.getElementById('player-name-input');
+      if (nameInput) {
+        nameInput.value = resolveActivePlayerName();
+      }
       document.getElementById('mp-modal').classList.add('show');
     }
 
     function closeMultiplayerModal() {
+      saveProfileLocal();
       document.getElementById('mp-modal').classList.remove('show');
     }
 
-    function getSanitizedRoomCode() {
-      return (document.getElementById('room-code-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    function getSanitizedRoomInput() {
+      saveProfileLocal();
+      const fullName = getFormattedMyName();
+      const code = (document.getElementById('room-code-input').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return { name: fullName, code };
     }
 
     async function createOnlineRoom() {
       if (!db || !currentGoogleUser) return alert("Silakan login Google terlebih dahulu.");
-      const code = getSanitizedRoomCode();
-      if (!code) return alert("Masukkan Kode Room dulu (contoh: POKER88)!");
+      const { name, code } = getSanitizedRoomInput();
+      if (!code) return alert("Masukkan Kode Room dulu (contoh: CAPSA88)!");
 
-      const myName = getMyGoogleName();
-      await db.ref(`poker_rooms/${code}`).set({
+      const roomRef = db.ref(`capsa_rooms/${code}`);
+      await roomRef.set({
         hostUid: currentGoogleUser.uid,
+        host: name,
         status: 'waiting',
         lobby: {
-          0: { uid: currentGoogleUser.uid, name: myName },
+          0: { uid: currentGoogleUser.uid, name: name, isBot: false },
           1: null,
           2: null,
           3: null
@@ -1463,25 +1774,24 @@
         game: null
       });
 
-      enterLobbyState(code, 0, true);
+      enterLobbyState(code, 0, name, true);
     }
 
     async function joinOnlineRoom() {
       if (!db || !currentGoogleUser) return alert("Silakan login Google terlebih dahulu.");
-      const code = getSanitizedRoomCode();
+      const { name, code } = getSanitizedRoomInput();
       if (!code) return alert("Masukkan Kode Room yang ingin dimasuki!");
 
-      const snap = await db.ref(`poker_rooms/${code}`).once('value');
-      if (!snap.exists()) return alert(`Room "${code}" tidak ditemukan!`);
+      const snap = await db.ref(`capsa_rooms/${code}`).once('value');
+      if (!snap.exists()) return alert(`Room "${code}" tidak ditemukan! Buat room baru dulu.`);
 
       const data = snap.val();
       const lobby = data.lobby || {};
-      const myName = getMyGoogleName();
 
       for (let i = 0; i < 4; i++) {
         if (lobby[i] && lobby[i].uid === currentGoogleUser.uid) {
-          await db.ref(`poker_rooms/${code}/lobby/${i}/name`).set(myName);
-          enterLobbyState(code, i, data.hostUid === currentGoogleUser.uid);
+          await db.ref(`capsa_rooms/${code}/lobby/${i}/name`).set(name);
+          enterLobbyState(code, i, name, data.hostUid === currentGoogleUser.uid);
           return;
         }
       }
@@ -1490,20 +1800,23 @@
       for (let i = 0; i < 4; i++) {
         if (!lobby[i]) { emptySeat = i; break; }
       }
+
       if (emptySeat === -1) return alert("Room sudah penuh (4/4 pemain)!");
 
-      await db.ref(`poker_rooms/${code}/lobby/${emptySeat}`).set({
+      await db.ref(`capsa_rooms/${code}/lobby/${emptySeat}`).set({
         uid: currentGoogleUser.uid,
-        name: myName
+        name: name,
+        isBot: false
       });
-      enterLobbyState(code, emptySeat, false);
+      enterLobbyState(code, emptySeat, name, false);
     }
 
-    function enterLobbyState(code, seat, isHost) {
-      pokerState.mode = 'online';
-      pokerState.roomCode = code;
-      pokerState.mySeat = seat;
-      pokerState.isHost = isHost;
+    function enterLobbyState(code, seat, name, isHost) {
+      gameState.mode = 'online';
+      gameState.roomCode = code;
+      gameState.mySeat = seat;
+      gameState.isHost = isHost;
+      gameState.lastRoundId = null;
 
       document.getElementById('mode-badge').textContent = `ROOM: ${code}`;
       document.getElementById('mp-setup-view').style.display = 'none';
@@ -1512,7 +1825,7 @@
       document.getElementById('btn-start-online').style.display = isHost ? 'inline-block' : 'none';
 
       if (roomListenerRef) roomListenerRef.off();
-      roomListenerRef = db.ref(`poker_rooms/${code}`);
+      roomListenerRef = db.ref(`capsa_rooms/${code}`);
 
       roomListenerRef.on('value', (snap) => {
         const room = snap.val();
@@ -1535,102 +1848,97 @@
           document.getElementById('result-modal').classList.remove('show');
           document.getElementById('home-screen').classList.add('hidden');
 
-          const g = room.game;
-          pokerState.players = g.players || [];
-          pokerState.deck = g.deck || [];
-          pokerState.community = g.community || [];
-          pokerState.stageIdx = g.stageIdx ?? 0;
-          pokerState.pot = g.pot ?? 0;
-          pokerState.currentBet = g.currentBet ?? 0;
-          pokerState.turn = g.turn ?? 0;
-          pokerState.dealerIdx = g.dealerIdx ?? 0;
-          pokerState.gameOver = !!g.gameOver;
-          pokerState.statusText = g.statusText || '';
+          const activePlayers = room.game.players || [];
+          gameState.players = activePlayers;
 
           if (currentGoogleUser) {
-            const idx = pokerState.players.findIndex(p => p.uid === currentGoogleUser.uid);
-            if (idx !== -1) pokerState.mySeat = idx;
+            const myActiveIdx = activePlayers.findIndex(p => p.uid === currentGoogleUser.uid);
+            if (myActiveIdx !== -1) gameState.mySeat = myActiveIdx;
           }
 
-          document.getElementById('mode-badge').textContent = `${code} (${pokerState.players.length}P)`;
-          renderPokerTable();
+          document.getElementById('mode-badge').textContent = `${code} (${activePlayers.length}P)`;
 
-          if (pokerState.gameOver) {
-            document.getElementById('result-title').textContent = pokerState.statusText;
-            document.getElementById('result-modal').classList.add('show');
+          gameState.tableCards = room.game.tableCards || [];
+          gameState.tableCombo = room.game.tableCombo || null;
+          gameState.lastPlaySeat = room.game.lastPlaySeat ?? -1;
+          gameState.isFirstTurnOfRound = !!room.game.isFirstTurnOfRound;
+          gameState.turn = room.game.turn ?? 0;
+          gameState.passCount = room.game.passCount ?? 0;
+          gameState.gameOver = !!room.game.gameOver;
+          gameState.lastWasPass = !!room.game.lastWasPass;
+          gameState.lastActionText = room.game.lastActionText || '';
+
+          const incomingRoundId = room.game.roundId || 'default';
+          if (gameState.lastRoundId !== incomingRoundId) {
+            gameState.lastRoundId = incomingRoundId;
+            selectedCardIds.clear();
+            document.getElementById('board-track').innerHTML = '';
+            document.getElementById('player-hand').innerHTML = '';
+            playDealAnimation(() => {
+              gameState.animateHandDeal = true;
+              renderAll();
+              gameState.animateHandDeal = false;
+            });
+          } else {
+            renderAll();
           }
         }
       });
     }
 
-    async function hostStartOnlineRound(isFirstRound) {
-      if (!pokerState.isHost || !db || !pokerState.roomCode) return;
+    async function hostStartOnlineGame() {
+      if (!gameState.isHost || !db || !gameState.roomCode) return;
 
-      if (isFirstRound) {
-        const snap = await db.ref(`poker_rooms/${pokerState.roomCode}/lobby`).once('value');
-        const lobby = snap.val() || {};
-        const humans = [];
-        for (let i = 0; i < 4; i++) {
-          if (lobby[i] && lobby[i].uid) humans.push(lobby[i]);
+      const snap = await db.ref(`capsa_rooms/${gameState.roomCode}/lobby`).once('value');
+      const lobby = snap.val() || {};
+
+      const humanSlots = [];
+      for (let i = 0; i < 4; i++) {
+        if (lobby[i] && lobby[i].uid) {
+          humanSlots.push(lobby[i]);
         }
-
-        if (humans.length < 2) {
-          return alert("Minimal butuh 2 pemain asli di dalam room untuk mulai!");
-        }
-
-        pokerState.players = humans.map(h => ({
-          uid: h.uid,
-          name: h.name,
-          isBot: false,
-          chips: 10000,
-          hand: [],
-          bet: 0,
-          folded: false,
-          acted: false
-        }));
-        pokerState.dealerIdx = 0;
       }
 
-      // Bagikan 2 kartu baru & pasang blind
-      pokerState.players.forEach(p => {
-        if (p.chips < BIG_BLIND) p.chips = 10000;
-        p.bet = 0;
-        p.folded = false;
-        p.acted = false;
+      if (humanSlots.length < 2) {
+        return alert("Minimal butuh 2 pemain asli di dalam room untuk mulai!");
+      }
+
+      const deck = shuffleDeck(createFullCapsaDeck());
+      const players = humanSlots.map((slot, idx) => ({
+        uid: slot.uid,
+        name: slot.name,
+        isBot: false,
+        hand: sortCapsaCards(deck.slice(idx * 13, (idx + 1) * 13)),
+        passed: false
+      }));
+
+      // Tentukan pemegang kartu terkecil (prioritas 3♦, atau kartu terendah jika main 2-3 orang)
+      let starter = 0;
+      let lowestPower = 9999;
+      players.forEach((p, idx) => {
+        p.hand.forEach(c => {
+          const pwr = cardPower(c);
+          if (pwr < lowestPower) {
+            lowestPower = pwr;
+            starter = idx;
+          }
+        });
       });
 
-      const n = pokerState.players.length;
-      const deck = createShuffledDeck();
-      pokerState.players.forEach(p => {
-        p.hand = [deck.pop(), deck.pop()];
-      });
-
-      const sbSeat = (pokerState.dealerIdx + 1) % n;
-      const bbSeat = (pokerState.dealerIdx + 2) % n;
-
-      const sbAmt = Math.min(SMALL_BLIND, pokerState.players[sbSeat].chips);
-      pokerState.players[sbSeat].chips -= sbAmt;
-      pokerState.players[sbSeat].bet = sbAmt;
-
-      const bbAmt = Math.min(BIG_BLIND, pokerState.players[bbSeat].chips);
-      pokerState.players[bbSeat].chips -= bbAmt;
-      pokerState.players[bbSeat].bet = bbAmt;
-
-      const firstTurn = (bbSeat + 1) % n;
-
-      await db.ref(`poker_rooms/${pokerState.roomCode}`).update({
+      await db.ref(`capsa_rooms/${gameState.roomCode}`).update({
         status: 'playing',
         game: {
-          players: pokerState.players,
-          deck: deck,
-          community: [],
-          stageIdx: 0,
-          pot: sbAmt + bbAmt,
-          currentBet: bbAmt,
-          turn: firstTurn,
-          dealerIdx: pokerState.dealerIdx,
+          roundId: Date.now(),
+          players: players,
+          tableCards: [],
+          tableCombo: null,
+          lastPlaySeat: -1,
+          isFirstTurnOfRound: true,
+          turn: starter,
+          passCount: 0,
           gameOver: false,
-          statusText: `2 Kartu dibagikan! Giliran ${pokerState.players[firstTurn].name}`
+          lastWasPass: false,
+          lastActionText: `${players[starter].name} pegang kartu terkecil — Jalan pertama!`
         }
       });
     }
@@ -1640,14 +1948,21 @@
         roomListenerRef.off();
         roomListenerRef = null;
       }
-      if (db && pokerState.roomCode) {
-        db.ref(`poker_rooms/${pokerState.roomCode}/lobby/${pokerState.mySeat}`).remove();
+      if (db && gameState.roomCode) {
+        db.ref(`capsa_rooms/${gameState.roomCode}/lobby/${gameState.mySeat}`).remove();
       }
-      pokerState.roomCode = null;
+      gameState.roomCode = null;
       document.getElementById('mp-setup-view').style.display = 'block';
       document.getElementById('mp-lobby-view').style.display = 'none';
       if (!silent) resetToSolo();
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('my-profile-label').textContent = getFormattedMyName();
+      document.querySelectorAll('.avatar-opt').forEach(opt => {
+        opt.classList.toggle('selected', opt.textContent.trim() === userProfile.avatar);
+      });
+    });
   </script>
 </body>
 </html>
