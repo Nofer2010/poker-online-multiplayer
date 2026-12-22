@@ -674,9 +674,40 @@
       border-bottom: 1px solid rgba(255,255,255,0.06);
     }
     .lobby-slot:last-child { border-bottom: none; }
+
+    /* Modern Toast Notification */
+    .modern-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .modern-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
+
+  <!-- Notifikasi Toast Modern -->
+  <div class="modern-toast" id="modern-toast"></div>
 
   <!-- =========================================================
        BERANDA UTAMA (LOGIN GOOGLE & PILIH MODE)
@@ -791,13 +822,27 @@
     <div class="dock-actions-bar">
       <div class="combo-preview" id="combo-preview">Pilih kartu (1, 2, 3, atau 5 kartu)</div>
       <div class="action-btns-group">
-        <button onclick="clearSelectedCards()" style="padding:5px 8px; font-size:11px;">🔄 Batal</button>
+        <button id="btn-leave-room-dock" onclick="handleLeaveRoomClick()" style="padding:5px 8px; font-size:11px;">🚪 Keluar Room</button>
         <button id="btn-pass" onclick="playerPass()" style="background:#dc2626; padding:5px 9px; font-size:11px;">⏭️ Lewat</button>
         <button class="primary" id="btn-play-cards" onclick="playerPlaySelected()" style="padding:5px 11px; font-size:11px;" disabled>💥 Banting</button>
       </div>
     </div>
 
     <div class="hand-cards" id="player-hand"></div>
+  </div>
+
+  <!-- Modal Konfirmasi Keluar Room Modern -->
+  <div class="modal-backdrop" id="leave-confirm-modal">
+    <div class="modal-card">
+      <h3>🚪 Keluar dari Room?</h3>
+      <p id="leave-confirm-desc" style="font-size:13px; color:#cbd5e1; line-height:1.5;">
+        Jika kamu keluar, permainan pemain lain di dalam room akan otomatis dimulai ulang.
+      </p>
+      <div class="modal-actions">
+        <button onclick="closeLeaveConfirmModal()" style="background:#334155;">Batal</button>
+        <button onclick="confirmLeaveRoom()" style="background:#dc2626;">Ya, Keluar</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Hasil Ronde -->
@@ -848,7 +893,7 @@
         </p>
         <div class="modal-actions">
           <button class="primary" id="btn-start-online" onclick="hostStartOnlineGame()" style="display:none;">▶️ Mulai Game</button>
-          <button onclick="leaveOnlineRoom()" style="background:#dc2626;">Keluar Room</button>
+          <button onclick="handleLeaveRoomClick()" style="background:#dc2626;">Keluar Room</button>
         </div>
       </div>
 
@@ -890,6 +935,39 @@
       auth = firebase.auth();
     } catch (e) {
       console.error("Firebase init error:", e);
+    }
+
+    /* =========================================================
+       NOTIFIKASI TOAST MODERN
+       ========================================================= */
+    let toastTimer = null;
+    function showModernToast(message, duration = 3200) {
+      const el = document.getElementById('modern-toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, duration);
+    }
+
+    function handleLeaveRoomClick() {
+      if (gameState.mode === 'online' && gameState.roomCode) {
+        document.getElementById('leave-confirm-modal').classList.add('show');
+      } else {
+        showModernToast('🏠 Kembali ke Beranda.');
+        backToHome();
+      }
+    }
+
+    function closeLeaveConfirmModal() {
+      document.getElementById('leave-confirm-modal').classList.remove('show');
+    }
+
+    function confirmLeaveRoom() {
+      closeLeaveConfirmModal();
+      leaveOnlineRoom(false);
     }
 
     /* =========================================================
@@ -1098,9 +1176,7 @@
     /* =========================================================
        6. ATURAN & EVALUATOR CAPSA BANTING (BIG TWO)
        ========================================================= */
-    // Nilai kartu Capsa: 3=3 ... 10=10, J=11, Q=12, K=13, A=14, 2=15
     const CAPSA_RANKS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
-    // Kembang Capsa: 0=♦ (Wajik), 1=♣ (Keriting), 2=♥ (Hati), 3=♠ (Sekop)
     const CAPSA_SUITS = ['♦', '♣', '♥', '♠'];
     const RANK_TEXT = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A', 15: '2' };
 
@@ -1135,7 +1211,6 @@
       return arr;
     }
 
-    // Analisis kombinasi kartu Capsa Banting (1, 2, 3, atau 5 kartu)
     function analyzeCapsaCombo(cards) {
       if (!cards || cards.length === 0) return null;
       const sorted = sortCapsaCards(cards);
@@ -1294,7 +1369,7 @@
        7. STATE PERMAINAN (SOLO VS COM & MULTIPLAYER TANPA BOT)
        ========================================================= */
     let gameState = {
-      mode: 'solo', // 'solo' | 'online'
+      mode: 'solo',
       roomCode: null,
       mySeat: 0,
       isHost: true,
@@ -1313,10 +1388,6 @@
       turn: 0,
       passCount: 0,
       gameOver: false,
-      winnerUid: null,
-      winnerName: '',
-      resultDesc: '',
-      rematchReady: {},
       lastWasPass: false,
       lastActionText: 'Selamat datang di Capsa Banting 5D!'
     };
@@ -1324,8 +1395,7 @@
     let selectedCardIds = new Set();
     let botTimer = null;
     let roomListenerRef = null;
-    let prevLobbyPlayers = {};
-    let lastLeaveNoticeTs = 0;
+    let lastHandledLeaveTs = 0;
 
     /* =========================================================
        8. ENGINE GAMEPLAY CAPSA BANTING
@@ -1359,13 +1429,8 @@
       gameState.isFirstTurnOfRound = true;
       gameState.passCount = 0;
       gameState.gameOver = false;
-      gameState.winnerUid = null;
-      gameState.winnerName = '';
-      gameState.resultDesc = '';
-      gameState.rematchReady = {};
       gameState.lastWasPass = false;
 
-      // Pemegang 3♦ mulai duluan
       let starter = 0;
       gameState.players.forEach((p, idx) => {
         if (p.hand.some(c => c.r === 3 && c.s === 0)) starter = idx;
@@ -1418,9 +1483,7 @@
         });
         finishGame(
           `🏆 ${player.name} MENANG CAPSA!`,
-          `Kartu ${player.name} habis duluan!\n\n${summary.join('\n')}`,
-          player.uid || null,
-          player.name || ''
+          `Kartu ${player.name} habis duluan!\n\n${summary.join('\n')}`
         );
         return;
       }
@@ -1445,7 +1508,6 @@
 
       playClackSound(true);
 
-      // Jika semua lawan lain lewat, pemegang kartu terakhir di meja bebas buka kombinasi baru!
       if (gameState.passCount >= totalPlayers - 1) {
         const winnerSeat = gameState.lastPlaySeat;
         const winnerName = gameState.players[winnerSeat]?.name || 'Pemain';
@@ -1464,93 +1526,21 @@
       syncOrRender();
     }
 
-    function finishGame(title, desc, winnerUid = null, winnerName = '') {
+    function finishGame(title, desc) {
       gameState.gameOver = true;
-      gameState.winnerUid = winnerUid;
-      gameState.winnerName = winnerName;
-      gameState.resultDesc = desc;
-      gameState.rematchReady = {};
-      if (winnerUid) {
-        gameState.rematchReady[winnerUid] = true;
-      }
       gameState.lastActionText = title;
       syncOrRender();
-      updateResultModalUI();
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-desc').textContent = desc;
       document.getElementById('result-modal').classList.add('show');
     }
 
-    function updateResultModalUI() {
-      const titleEl = document.getElementById('result-title');
-      const descEl = document.getElementById('result-desc');
-      const btn = document.getElementById('btn-play-again');
-      if (!titleEl || !descEl || !btn) return;
-
-      titleEl.textContent = gameState.lastActionText || '🏆 Permainan Selesai!';
-
+    function handlePlayAgain() {
+      document.getElementById('result-modal').classList.remove('show');
       if (gameState.mode === 'solo') {
-        descEl.textContent = gameState.resultDesc || '';
-        btn.disabled = false;
-        btn.textContent = '🔄 Main Lagi';
-        return;
-      }
-
-      const myUid = currentGoogleUser?.uid || '';
-      const activeUids = (gameState.players || []).map(p => p.uid).filter(Boolean);
-      const readyMap = gameState.rematchReady || {};
-      const otherUids = activeUids.filter(uid => uid !== gameState.winnerUid);
-      const allOthersReady = otherUids.every(uid => !!readyMap[uid]);
-      const readyCount = activeUids.filter(uid => !!readyMap[uid]).length;
-      const isWinner = !!myUid && myUid === gameState.winnerUid;
-
-      let statusLines = [];
-      if (gameState.resultDesc) statusLines.push(gameState.resultDesc);
-      statusLines.push(`\nKonfirmasi Main Lagi: ${readyCount}/${activeUids.length} siap`);
-
-      if (isWinner) {
-        if (allOthersReady) {
-          btn.disabled = false;
-          btn.textContent = '🔄 Main Lagi (Semua Siap!)';
-        } else {
-          btn.disabled = true;
-          btn.textContent = `⏳ Menunggu Pemain Lain (${readyCount}/${activeUids.length})`;
-        }
-      } else {
-        if (readyMap[myUid]) {
-          btn.disabled = true;
-          btn.textContent = `⏳ Menunggu ${gameState.winnerName || 'Pemenang'}...`;
-        } else {
-          btn.disabled = false;
-          btn.textContent = '✅ Siap Main Lagi';
-        }
-      }
-
-      descEl.textContent = statusLines.join('\n');
-    }
-
-    async function handlePlayAgain() {
-      if (gameState.mode === 'solo') {
-        document.getElementById('result-modal').classList.remove('show');
         startNewSoloGame();
-        return;
-      }
-
-      if (!db || !gameState.roomCode || !currentGoogleUser) return;
-
-      const myUid = currentGoogleUser.uid;
-      const activeUids = (gameState.players || []).map(p => p.uid).filter(Boolean);
-      const readyMap = gameState.rematchReady || {};
-      const otherUids = activeUids.filter(uid => uid !== gameState.winnerUid);
-      const allOthersReady = otherUids.every(uid => !!readyMap[uid]);
-      const isWinner = myUid === gameState.winnerUid;
-
-      if (isWinner) {
-        if (!allOthersReady) {
-          alert('Tunggu semua pemain lain mengklik "✅ Siap Main Lagi" terlebih dahulu!');
-          return;
-        }
-        await startOnlineRound();
-      } else {
-        await db.ref(`capsa_rooms/${gameState.roomCode}/game/rematchReady/${myUid}`).set(true);
+      } else if (gameState.isHost) {
+        hostStartOnlineGame();
       }
     }
 
@@ -1565,10 +1555,6 @@
           turn: gameState.turn,
           passCount: gameState.passCount,
           gameOver: gameState.gameOver,
-          winnerUid: gameState.winnerUid || null,
-          winnerName: gameState.winnerName || '',
-          resultDesc: gameState.resultDesc || '',
-          rematchReady: gameState.rematchReady || {},
           lastWasPass: gameState.lastWasPass,
           lastActionText: gameState.lastActionText
         });
@@ -1831,9 +1817,9 @@
     }
 
     async function createOnlineRoom() {
-      if (!db || !currentGoogleUser) return alert("Silakan login Google terlebih dahulu.");
+      if (!db || !currentGoogleUser) return showModernToast("Silakan login Google terlebih dahulu.");
       const { name, code } = getSanitizedRoomInput();
-      if (!code) return alert("Masukkan Kode Room dulu (contoh: CAPSA88)!");
+      if (!code) return showModernToast("Masukkan Kode Room dulu (contoh: CAPSA88)!");
 
       const roomRef = db.ref(`capsa_rooms/${code}`);
       await roomRef.set({
@@ -1853,12 +1839,12 @@
     }
 
     async function joinOnlineRoom() {
-      if (!db || !currentGoogleUser) return alert("Silakan login Google terlebih dahulu.");
+      if (!db || !currentGoogleUser) return showModernToast("Silakan login Google terlebih dahulu.");
       const { name, code } = getSanitizedRoomInput();
-      if (!code) return alert("Masukkan Kode Room yang ingin dimasuki!");
+      if (!code) return showModernToast("Masukkan Kode Room yang ingin dimasuki!");
 
       const snap = await db.ref(`capsa_rooms/${code}`).once('value');
-      if (!snap.exists()) return alert(`Room "${code}" tidak ditemukan! Buat room baru dulu.`);
+      if (!snap.exists()) return showModernToast(`Room "${code}" tidak ditemukan! Buat room baru dulu.`);
 
       const data = snap.val();
       const lobby = data.lobby || {};
@@ -1876,7 +1862,7 @@
         if (!lobby[i]) { emptySeat = i; break; }
       }
 
-      if (emptySeat === -1) return alert("Room sudah penuh (4/4 pemain)!");
+      if (emptySeat === -1) return showModernToast("Room sudah penuh (4/4 pemain)!");
 
       await db.ref(`capsa_rooms/${code}/lobby/${emptySeat}`).set({
         uid: currentGoogleUser.uid,
@@ -1892,8 +1878,7 @@
       gameState.mySeat = seat;
       gameState.isHost = isHost;
       gameState.lastRoundId = null;
-      prevLobbyPlayers = {};
-      lastLeaveNoticeTs = 0;
+      lastHandledLeaveTs = 0;
 
       document.getElementById('mode-badge').textContent = `ROOM: ${code}`;
       document.getElementById('mp-setup-view').style.display = 'none';
@@ -1908,12 +1893,28 @@
         const room = snap.val();
         if (!room) return;
 
-        const currentLobby = {};
+        // Tampilkan notifikasi modern saat pemain lain keluar dari room
+        if (room.leaveNotice && room.leaveNotice.ts && room.leaveNotice.ts !== lastHandledLeaveTs) {
+          lastHandledLeaveTs = room.leaveNotice.ts;
+          if (!currentGoogleUser || room.leaveNotice.uid !== currentGoogleUser.uid) {
+            const msg = room.leaveNotice.restarted
+              ? `🚪 ${room.leaveNotice.name} keluar room. Permainan dimulai ulang!`
+              : `🚪 ${room.leaveNotice.name} keluar dari room.`;
+            showModernToast(msg, 3800);
+            gameState.lastActionText = msg;
+            gameState.lastWasPass = true;
+            const statusEl = document.getElementById('status-text');
+            if (statusEl) {
+              statusEl.textContent = msg;
+              statusEl.classList.add('pass-alert');
+            }
+          }
+        }
+
         const listEl = document.getElementById('lobby-players-list');
         listEl.innerHTML = '';
         for (let i = 0; i < 4; i++) {
           const slot = room.lobby ? room.lobby[i] : null;
-          if (slot && slot.uid) currentLobby[slot.uid] = slot.name;
           listEl.innerHTML += `
             <div class="lobby-slot">
               <span>Kursi ${i + 1}</span>
@@ -1922,39 +1923,15 @@
           `;
         }
 
-        // Notifikasi pop-up jika ada pemain lain keluar dari room
-        for (const [uid, leftName] of Object.entries(prevLobbyPlayers)) {
-          if (!currentLobby[uid] && (!currentGoogleUser || uid !== currentGoogleUser.uid)) {
-            const noticeText = `🚪 ${leftName} keluar dari room!`;
-            gameState.lastActionText = noticeText;
-            gameState.lastWasPass = true;
-            const statusEl = document.getElementById('status-text');
-            if (statusEl) {
-              statusEl.textContent = noticeText;
-              statusEl.classList.add('pass-alert');
-            }
-            alert(noticeText);
-          }
-        }
-        prevLobbyPlayers = currentLobby;
-
-        if (room.leaveNotice && room.leaveNotice.ts && room.leaveNotice.ts !== lastLeaveNoticeTs) {
-          lastLeaveNoticeTs = room.leaveNotice.ts;
-          if (!currentGoogleUser || room.leaveNotice.uid !== currentGoogleUser.uid) {
-            const noticeText = `🚪 ${room.leaveNotice.name} keluar dari room!`;
-            gameState.lastActionText = noticeText;
-            gameState.lastWasPass = true;
-            const statusEl = document.getElementById('status-text');
-            if (statusEl) {
-              statusEl.textContent = noticeText;
-              statusEl.classList.add('pass-alert');
-            }
-            alert(noticeText);
-          }
+        if (room.status === 'waiting') {
+          document.getElementById('mode-badge').textContent = `ROOM: ${code}`;
+          document.getElementById('result-modal').classList.remove('show');
+          return;
         }
 
         if (room.status === 'playing' && room.game) {
           closeMultiplayerModal();
+          document.getElementById('result-modal').classList.remove('show');
           document.getElementById('home-screen').classList.add('hidden');
 
           const activePlayers = room.game.players || [];
@@ -1974,10 +1951,6 @@
           gameState.turn = room.game.turn ?? 0;
           gameState.passCount = room.game.passCount ?? 0;
           gameState.gameOver = !!room.game.gameOver;
-          gameState.winnerUid = room.game.winnerUid || null;
-          gameState.winnerName = room.game.winnerName || '';
-          gameState.resultDesc = room.game.resultDesc || '';
-          gameState.rematchReady = room.game.rematchReady || {};
           gameState.lastWasPass = !!room.game.lastWasPass;
           gameState.lastActionText = room.game.lastActionText || '';
 
@@ -1985,7 +1958,6 @@
           if (gameState.lastRoundId !== incomingRoundId) {
             gameState.lastRoundId = incomingRoundId;
             selectedCardIds.clear();
-            document.getElementById('result-modal').classList.remove('show');
             document.getElementById('board-track').innerHTML = '';
             document.getElementById('player-hand').innerHTML = '';
             playDealAnimation(() => {
@@ -1995,40 +1967,12 @@
             });
           } else {
             renderAll();
-            if (gameState.gameOver) {
-              updateResultModalUI();
-              document.getElementById('result-modal').classList.add('show');
-            }
           }
         }
       });
     }
 
-    async function hostStartOnlineGame() {
-      // Untuk awal room pertama kali, HANYA pembuat room (host) yang bisa mulai
-      if (!gameState.isHost) {
-        return alert("Hanya pembuat room yang bisa memulai permainan pertama!");
-      }
-      await startOnlineRound();
-    }
-
-    async function startOnlineRound() {
-      if (!db || !gameState.roomCode) return;
-
-      const snap = await db.ref(`capsa_rooms/${gameState.roomCode}/lobby`).once('value');
-      const lobby = snap.val() || {};
-
-      const humanSlots = [];
-      for (let i = 0; i < 4; i++) {
-        if (lobby[i] && lobby[i].uid) {
-          humanSlots.push(lobby[i]);
-        }
-      }
-
-      if (humanSlots.length < 2) {
-        return alert("Minimal butuh 2 pemain asli di dalam room untuk mulai!");
-      }
-
+    function buildOnlineGamePayload(humanSlots, customBannerText = '') {
       const deck = shuffleDeck(createFullCapsaDeck());
       const players = humanSlots.map((slot, idx) => ({
         uid: slot.uid,
@@ -2038,7 +1982,6 @@
         passed: false
       }));
 
-      // Tentukan pemegang kartu terkecil (prioritas 3♦, atau kartu terendah jika main 2-3 orang)
       let starter = 0;
       let lowestPower = 9999;
       players.forEach((p, idx) => {
@@ -2051,51 +1994,112 @@
         });
       });
 
+      return {
+        roundId: Date.now(),
+        players: players,
+        tableCards: [],
+        tableCombo: null,
+        lastPlaySeat: -1,
+        isFirstTurnOfRound: true,
+        turn: starter,
+        passCount: 0,
+        gameOver: false,
+        lastWasPass: false,
+        lastActionText: customBannerText || `${players[starter].name} pegang kartu terkecil — Jalan pertama!`
+      };
+    }
+
+    async function hostStartOnlineGame() {
+      if (!gameState.isHost || !db || !gameState.roomCode) return;
+
+      const snap = await db.ref(`capsa_rooms/${gameState.roomCode}/lobby`).once('value');
+      const lobby = snap.val() || {};
+
+      const humanSlots = [];
+      for (let i = 0; i < 4; i++) {
+        if (lobby[i] && lobby[i].uid) {
+          humanSlots.push(lobby[i]);
+        }
+      }
+
+      if (humanSlots.length < 2) {
+        return showModernToast("Minimal butuh 2 pemain asli di dalam room untuk mulai!");
+      }
+
       await db.ref(`capsa_rooms/${gameState.roomCode}`).update({
         status: 'playing',
-        game: {
-          roundId: Date.now(),
-          players: players,
-          tableCards: [],
-          tableCombo: null,
-          lastPlaySeat: -1,
-          isFirstTurnOfRound: true,
-          turn: starter,
-          passCount: 0,
-          gameOver: false,
-          winnerUid: null,
-          winnerName: '',
-          resultDesc: '',
-          rematchReady: {},
-          lastWasPass: false,
-          lastActionText: `${players[starter].name} pegang kartu terkecil — Jalan pertama!`
-        }
+        game: buildOnlineGamePayload(humanSlots)
       });
     }
 
-    function leaveOnlineRoom(silent = false) {
+    async function leaveOnlineRoom(silent = false) {
       const code = gameState.roomCode;
       const myName = getFormattedMyName();
       const myUid = currentGoogleUser?.uid || '';
+      const mySeat = gameState.mySeat;
 
       if (roomListenerRef) {
         roomListenerRef.off();
         roomListenerRef = null;
       }
-      if (db && code) {
-        // Kirim notifikasi keluar ke pemain lain di room
-        db.ref(`capsa_rooms/${code}/leaveNotice`).set({
-          uid: myUid,
-          name: myName,
-          ts: Date.now()
-        }).catch(() => {});
-        db.ref(`capsa_rooms/${code}/lobby/${gameState.mySeat}`).remove();
-      }
-      prevLobbyPlayers = {};
+
       gameState.roomCode = null;
       document.getElementById('mp-setup-view').style.display = 'block';
       document.getElementById('mp-lobby-view').style.display = 'none';
-      if (!silent) resetToSolo();
+
+      if (db && code) {
+        try {
+          const roomRef = db.ref(`capsa_rooms/${code}`);
+          const snap = await roomRef.once('value');
+          const room = snap.val() || {};
+          const lobby = room.lobby || {};
+
+          // Hapus pemain yang keluar dari lobby
+          const updatedLobby = { ...lobby };
+          for (let i = 0; i < 4; i++) {
+            if ((updatedLobby[i] && updatedLobby[i].uid === myUid) || i === mySeat) {
+              updatedLobby[i] = null;
+            }
+          }
+
+          const remainingSlots = [];
+          for (let i = 0; i < 4; i++) {
+            if (updatedLobby[i] && updatedLobby[i].uid) {
+              remainingSlots.push(updatedLobby[i]);
+            }
+          }
+
+          const nowTs = Date.now();
+          if (room.status === 'playing' && remainingSlots.length >= 2) {
+            // Mulai ulang permainan otomatis untuk pemain yang tersisa
+            const newGame = buildOnlineGamePayload(
+              remainingSlots,
+              `🔄 ${myName} keluar room — Permainan dimulai ulang!`
+            );
+            await roomRef.update({
+              lobby: updatedLobby,
+              status: 'playing',
+              game: newGame,
+              leaveNotice: { uid: myUid, name: myName, ts: nowTs, restarted: true }
+            });
+          } else {
+            // Jika tersisa kurang dari 2 pemain, kembalikan room ke status menunggu
+            await roomRef.update({
+              lobby: updatedLobby,
+              status: 'waiting',
+              game: null,
+              leaveNotice: { uid: myUid, name: myName, ts: nowTs, restarted: false }
+            });
+          }
+        } catch (e) {
+          console.error('Leave room error:', e);
+        }
+      }
+
+      if (!silent) {
+        showModernToast('🚪 Kamu telah keluar dari room.');
+        resetToSolo();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
