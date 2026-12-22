@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Poker Banting 5D - Big Two Arena Online</title>
+  <title>Capsa Banting 5D - Big Two Arena Online</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#091510" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -203,13 +203,14 @@
       position: absolute;
       inset: 0;
       border-radius: 8px;
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      border: 2px solid #fef3c7;
+      background:
+        url('./icon-512_2.png') center/88% no-repeat,
+        radial-gradient(circle at center, #1e293b 0%, #091510 100%);
+      border: 2px solid #f59e0b;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
     }
 
     .deal-fly {
@@ -739,7 +740,7 @@
   <!-- Animasi Kocok & Bagi Kartu Overlay -->
   <div class="deal-overlay" id="deal-overlay">
     <div class="deal-center-deck" id="deal-deck-stage">
-      <div class="deal-card-back">♠️</div>
+      <div class="deal-card-back"></div>
       <div class="deal-label" id="deal-label">Mengocok & Membagikan 13 Kartu...</div>
     </div>
   </div>
@@ -1052,7 +1053,7 @@
         const t = targets[step % 4];
         const cardEl = document.createElement('div');
         cardEl.className = 'deal-card-back deal-fly';
-        cardEl.textContent = '🂠';
+        cardEl.textContent = '';
         cardEl.style.setProperty('--tx', t.tx);
         cardEl.style.setProperty('--ty', t.ty);
         cardEl.style.setProperty('--rot', t.rot);
