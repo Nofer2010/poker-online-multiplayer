@@ -1180,7 +1180,6 @@
 
       if (len === 5) {
         const isFlush = sorted.every(c => c.s === sorted[0].s);
-        // Cek Straight (dalam Capsa Banting, 2 tidak menyambung dengan 3 atau A-2-3-4-5 / J-Q-K-A-2 tergantung variasi, kita pakai standar 3..A)
         let isStraight = true;
         for (let i = 1; i < 5; i++) {
           if (sorted[i].r !== sorted[i - 1].r + 1 || sorted[i].r === 15) {
@@ -1314,6 +1313,10 @@
       turn: 0,
       passCount: 0,
       gameOver: false,
+      winnerUid: null,
+      winnerName: '',
+      resultDesc: '',
+      rematchReady: {},
       lastWasPass: false,
       lastActionText: 'Selamat datang di Capsa Banting 5D!'
     };
@@ -1321,6 +1324,8 @@
     let selectedCardIds = new Set();
     let botTimer = null;
     let roomListenerRef = null;
+    let prevLobbyPlayers = {};
+    let lastLeaveNoticeTs = 0;
 
     /* =========================================================
        8. ENGINE GAMEPLAY CAPSA BANTING
@@ -1354,6 +1359,10 @@
       gameState.isFirstTurnOfRound = true;
       gameState.passCount = 0;
       gameState.gameOver = false;
+      gameState.winnerUid = null;
+      gameState.winnerName = '';
+      gameState.resultDesc = '';
+      gameState.rematchReady = {};
       gameState.lastWasPass = false;
 
       // Pemegang 3♦ mulai duluan
@@ -1409,7 +1418,9 @@
         });
         finishGame(
           `🏆 ${player.name} MENANG CAPSA!`,
-          `Kartu ${player.name} habis duluan!\n\n${summary.join('\n')}`
+          `Kartu ${player.name} habis duluan!\n\n${summary.join('\n')}`,
+          player.uid || null,
+          player.name || ''
         );
         return;
       }
@@ -1453,21 +1464,93 @@
       syncOrRender();
     }
 
-    function finishGame(title, desc) {
+    function finishGame(title, desc, winnerUid = null, winnerName = '') {
       gameState.gameOver = true;
+      gameState.winnerUid = winnerUid;
+      gameState.winnerName = winnerName;
+      gameState.resultDesc = desc;
+      gameState.rematchReady = {};
+      if (winnerUid) {
+        gameState.rematchReady[winnerUid] = true;
+      }
       gameState.lastActionText = title;
       syncOrRender();
-      document.getElementById('result-title').textContent = title;
-      document.getElementById('result-desc').textContent = desc;
+      updateResultModalUI();
       document.getElementById('result-modal').classList.add('show');
     }
 
-    function handlePlayAgain() {
-      document.getElementById('result-modal').classList.remove('show');
+    function updateResultModalUI() {
+      const titleEl = document.getElementById('result-title');
+      const descEl = document.getElementById('result-desc');
+      const btn = document.getElementById('btn-play-again');
+      if (!titleEl || !descEl || !btn) return;
+
+      titleEl.textContent = gameState.lastActionText || '🏆 Permainan Selesai!';
+
       if (gameState.mode === 'solo') {
+        descEl.textContent = gameState.resultDesc || '';
+        btn.disabled = false;
+        btn.textContent = '🔄 Main Lagi';
+        return;
+      }
+
+      const myUid = currentGoogleUser?.uid || '';
+      const activeUids = (gameState.players || []).map(p => p.uid).filter(Boolean);
+      const readyMap = gameState.rematchReady || {};
+      const otherUids = activeUids.filter(uid => uid !== gameState.winnerUid);
+      const allOthersReady = otherUids.every(uid => !!readyMap[uid]);
+      const readyCount = activeUids.filter(uid => !!readyMap[uid]).length;
+      const isWinner = !!myUid && myUid === gameState.winnerUid;
+
+      let statusLines = [];
+      if (gameState.resultDesc) statusLines.push(gameState.resultDesc);
+      statusLines.push(`\nKonfirmasi Main Lagi: ${readyCount}/${activeUids.length} siap`);
+
+      if (isWinner) {
+        if (allOthersReady) {
+          btn.disabled = false;
+          btn.textContent = '🔄 Main Lagi (Semua Siap!)';
+        } else {
+          btn.disabled = true;
+          btn.textContent = `⏳ Menunggu Pemain Lain (${readyCount}/${activeUids.length})`;
+        }
+      } else {
+        if (readyMap[myUid]) {
+          btn.disabled = true;
+          btn.textContent = `⏳ Menunggu ${gameState.winnerName || 'Pemenang'}...`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = '✅ Siap Main Lagi';
+        }
+      }
+
+      descEl.textContent = statusLines.join('\n');
+    }
+
+    async function handlePlayAgain() {
+      if (gameState.mode === 'solo') {
+        document.getElementById('result-modal').classList.remove('show');
         startNewSoloGame();
-      } else if (gameState.isHost) {
-        hostStartOnlineGame();
+        return;
+      }
+
+      if (!db || !gameState.roomCode || !currentGoogleUser) return;
+
+      const myUid = currentGoogleUser.uid;
+      const activeUids = (gameState.players || []).map(p => p.uid).filter(Boolean);
+      const readyMap = gameState.rematchReady || {};
+      const otherUids = activeUids.filter(uid => uid !== gameState.winnerUid);
+      const allOthersReady = otherUids.every(uid => !!readyMap[uid]);
+      const isWinner = myUid === gameState.winnerUid;
+
+      if (isWinner) {
+        if (!allOthersReady) {
+          alert('Tunggu semua pemain lain mengklik "✅ Siap Main Lagi" terlebih dahulu!');
+          return;
+        }
+        await startOnlineRound();
+      } else {
+        await db.ref(`capsa_rooms/${gameState.roomCode}/game/rematchReady/${myUid}`).set(true);
       }
     }
 
@@ -1482,6 +1565,10 @@
           turn: gameState.turn,
           passCount: gameState.passCount,
           gameOver: gameState.gameOver,
+          winnerUid: gameState.winnerUid || null,
+          winnerName: gameState.winnerName || '',
+          resultDesc: gameState.resultDesc || '',
+          rematchReady: gameState.rematchReady || {},
           lastWasPass: gameState.lastWasPass,
           lastActionText: gameState.lastActionText
         });
@@ -1496,14 +1583,10 @@
        ========================================================= */
     function findBotValidMove(hand, tableCombo, must3D) {
       const sorted = sortCapsaCards(hand);
-
-      // Kumpulkan semua kandidat kombinasi (Single, Pair, Trips, 5-card)
       const candidates = [];
 
-      // 1. Single
       sorted.forEach(c => candidates.push([c]));
 
-      // 2. Pair & Trips
       const byRank = {};
       sorted.forEach(c => {
         if (!byRank[c.r]) byRank[c.r] = [];
@@ -1514,8 +1597,6 @@
         if (group.length >= 3) candidates.push(group.slice(0, 3));
       });
 
-      // 3. 5-Card Combos (Straight, Flush, Full House, Four of a Kind)
-      // Full House
       const trips = Object.values(byRank).filter(g => g.length >= 3);
       const pairs = Object.values(byRank).filter(g => g.length >= 2);
       trips.forEach(t => {
@@ -1526,14 +1607,12 @@
         });
       });
 
-      // Flush
       const bySuit = [[], [], [], []];
       sorted.forEach(c => bySuit[c.s].push(c));
       bySuit.forEach(sCards => {
         if (sCards.length >= 5) candidates.push(sCards.slice(0, 5));
       });
 
-      // Straight
       const uniqueRanks = Object.values(byRank).map(g => g[0]).sort((a, b) => a.r - b.r);
       for (let i = 0; i <= uniqueRanks.length - 5; i++) {
         const slice5 = uniqueRanks.slice(i, i + 5);
@@ -1542,7 +1621,6 @@
         }
       }
 
-      // Filter yang valid & urutkan dari kekuatan terkecil agar bot hemat kartu besar
       const valid = [];
       for (const cand of candidates) {
         const combo = analyzeCapsaCombo(cand);
@@ -1553,7 +1631,6 @@
 
       if (valid.length === 0) return null;
 
-      // Jika meja kosong, prioritaskan buang kombinasi 5 kartu / pair kecil dulu
       if (!tableCombo) {
         valid.sort((a, b) => b.combo.count - a.combo.count || a.combo.strength - b.combo.strength);
       } else {
@@ -1638,7 +1715,6 @@
         ? gameState.tableCombo.label
         : 'Bebas (Buka Kartu Baru)';
 
-      // Render badge lawan sesuai jumlah pemain aktif
       const totalPlayers = gameState.players.length;
       const opponents = [];
       for (let offset = 1; offset < totalPlayers; offset++) {
@@ -1672,7 +1748,6 @@
         }
       });
 
-      // Render kartu banting terakhir di meja
       const trackEl = document.getElementById('board-track');
       trackEl.innerHTML = '';
       (gameState.tableCards || []).forEach(card => {
@@ -1680,7 +1755,6 @@
         trackEl.appendChild(cardEl);
       });
 
-      // Render 13 kartu tangan pemain
       const handEl = document.getElementById('player-hand');
       handEl.innerHTML = '';
       const myPlayer = gameState.players[gameState.mySeat];
@@ -1696,7 +1770,6 @@
         });
       }
 
-      // Evaluasi pilihan kartu pemain saat ini
       const chosenCards = (myPlayer?.hand || []).filter(c => selectedCardIds.has(c.id));
       const combo = analyzeCapsaCombo(chosenCards);
       const must3D = gameState.isFirstTurnOfRound && (myPlayer?.hand || []).some(c => c.r === 3 && c.s === 0);
@@ -1819,6 +1892,8 @@
       gameState.mySeat = seat;
       gameState.isHost = isHost;
       gameState.lastRoundId = null;
+      prevLobbyPlayers = {};
+      lastLeaveNoticeTs = 0;
 
       document.getElementById('mode-badge').textContent = `ROOM: ${code}`;
       document.getElementById('mp-setup-view').style.display = 'none';
@@ -1833,10 +1908,12 @@
         const room = snap.val();
         if (!room) return;
 
+        const currentLobby = {};
         const listEl = document.getElementById('lobby-players-list');
         listEl.innerHTML = '';
         for (let i = 0; i < 4; i++) {
           const slot = room.lobby ? room.lobby[i] : null;
+          if (slot && slot.uid) currentLobby[slot.uid] = slot.name;
           listEl.innerHTML += `
             <div class="lobby-slot">
               <span>Kursi ${i + 1}</span>
@@ -1845,9 +1922,39 @@
           `;
         }
 
+        // Notifikasi pop-up jika ada pemain lain keluar dari room
+        for (const [uid, leftName] of Object.entries(prevLobbyPlayers)) {
+          if (!currentLobby[uid] && (!currentGoogleUser || uid !== currentGoogleUser.uid)) {
+            const noticeText = `🚪 ${leftName} keluar dari room!`;
+            gameState.lastActionText = noticeText;
+            gameState.lastWasPass = true;
+            const statusEl = document.getElementById('status-text');
+            if (statusEl) {
+              statusEl.textContent = noticeText;
+              statusEl.classList.add('pass-alert');
+            }
+            alert(noticeText);
+          }
+        }
+        prevLobbyPlayers = currentLobby;
+
+        if (room.leaveNotice && room.leaveNotice.ts && room.leaveNotice.ts !== lastLeaveNoticeTs) {
+          lastLeaveNoticeTs = room.leaveNotice.ts;
+          if (!currentGoogleUser || room.leaveNotice.uid !== currentGoogleUser.uid) {
+            const noticeText = `🚪 ${room.leaveNotice.name} keluar dari room!`;
+            gameState.lastActionText = noticeText;
+            gameState.lastWasPass = true;
+            const statusEl = document.getElementById('status-text');
+            if (statusEl) {
+              statusEl.textContent = noticeText;
+              statusEl.classList.add('pass-alert');
+            }
+            alert(noticeText);
+          }
+        }
+
         if (room.status === 'playing' && room.game) {
           closeMultiplayerModal();
-          document.getElementById('result-modal').classList.remove('show');
           document.getElementById('home-screen').classList.add('hidden');
 
           const activePlayers = room.game.players || [];
@@ -1867,6 +1974,10 @@
           gameState.turn = room.game.turn ?? 0;
           gameState.passCount = room.game.passCount ?? 0;
           gameState.gameOver = !!room.game.gameOver;
+          gameState.winnerUid = room.game.winnerUid || null;
+          gameState.winnerName = room.game.winnerName || '';
+          gameState.resultDesc = room.game.resultDesc || '';
+          gameState.rematchReady = room.game.rematchReady || {};
           gameState.lastWasPass = !!room.game.lastWasPass;
           gameState.lastActionText = room.game.lastActionText || '';
 
@@ -1874,6 +1985,7 @@
           if (gameState.lastRoundId !== incomingRoundId) {
             gameState.lastRoundId = incomingRoundId;
             selectedCardIds.clear();
+            document.getElementById('result-modal').classList.remove('show');
             document.getElementById('board-track').innerHTML = '';
             document.getElementById('player-hand').innerHTML = '';
             playDealAnimation(() => {
@@ -1883,13 +1995,25 @@
             });
           } else {
             renderAll();
+            if (gameState.gameOver) {
+              updateResultModalUI();
+              document.getElementById('result-modal').classList.add('show');
+            }
           }
         }
       });
     }
 
     async function hostStartOnlineGame() {
-      if (!gameState.isHost || !db || !gameState.roomCode) return;
+      // Untuk awal room pertama kali, HANYA pembuat room (host) yang bisa mulai
+      if (!gameState.isHost) {
+        return alert("Hanya pembuat room yang bisa memulai permainan pertama!");
+      }
+      await startOnlineRound();
+    }
+
+    async function startOnlineRound() {
+      if (!db || !gameState.roomCode) return;
 
       const snap = await db.ref(`capsa_rooms/${gameState.roomCode}/lobby`).once('value');
       const lobby = snap.val() || {};
@@ -1939,6 +2063,10 @@
           turn: starter,
           passCount: 0,
           gameOver: false,
+          winnerUid: null,
+          winnerName: '',
+          resultDesc: '',
+          rematchReady: {},
           lastWasPass: false,
           lastActionText: `${players[starter].name} pegang kartu terkecil — Jalan pertama!`
         }
@@ -1946,13 +2074,24 @@
     }
 
     function leaveOnlineRoom(silent = false) {
+      const code = gameState.roomCode;
+      const myName = getFormattedMyName();
+      const myUid = currentGoogleUser?.uid || '';
+
       if (roomListenerRef) {
         roomListenerRef.off();
         roomListenerRef = null;
       }
-      if (db && gameState.roomCode) {
-        db.ref(`capsa_rooms/${gameState.roomCode}/lobby/${gameState.mySeat}`).remove();
+      if (db && code) {
+        // Kirim notifikasi keluar ke pemain lain di room
+        db.ref(`capsa_rooms/${code}/leaveNotice`).set({
+          uid: myUid,
+          name: myName,
+          ts: Date.now()
+        }).catch(() => {});
+        db.ref(`capsa_rooms/${code}/lobby/${gameState.mySeat}`).remove();
       }
+      prevLobbyPlayers = {};
       gameState.roomCode = null;
       document.getElementById('mp-setup-view').style.display = 'block';
       document.getElementById('mp-lobby-view').style.display = 'none';
